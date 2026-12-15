@@ -37,6 +37,6 @@ button { cursor: pointer; }
 .btn.danger { background: var(--red); color: #fff; }
 .chip { display: inline-flex; align-items: center; gap: .35em; padding: .15em .6em; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--cream2); color: var(--black); white-space: nowrap; }
 .pts { display: inline-grid; place-items: center; min-width: 2.2em; height: 2.2em; border-radius: 999px; font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 110; background: var(--black); color: var(--cream); font-size: 14px; }
-.pts.p10 { background: var(--gold); color: var(--black); box-shadow: 0 0 0 3px var(--black); }
+.pts.p7 { background: var(--gold); color: var(--black); box-shadow: 0 0 0 3px var(--black); }
 .spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }

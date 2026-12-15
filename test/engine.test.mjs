@@ -103,7 +103,7 @@ assert.deepEqual(sp('pixar', '1. Toy Story\n2. Up\n- Cars'), ['Toy Story', 'Up',
 // Scoring thresholds
 assert.equal(points(81, 100).points, 1); assert.equal(points(80, 100).points, 2); assert.equal(points(61, 100).points, 2);
 assert.equal(points(60, 100).points, 3); assert.equal(points(40, 100).points, 4); assert.equal(points(20, 100).points, 5);
-assert.equal(points(1, 100).points, 5); assert.equal(points(0, 100).points, 10); assert.equal(points(0, 0).points, null);
+assert.equal(points(1, 100).points, 5); assert.equal(points(0, 100).points, 7); assert.equal(points(0, 0).points, null);
 assert.equal(points(1, 3).points, 4); // 33%
 
 // Per-participant de-duplication + percentages with non-100 participant counts
@@ -116,7 +116,7 @@ const px = res.categories[0].answers;
 const up = px.find(a => a.name === 'Up'), cars = px.find(a => a.name === 'Cars'), rat = px.find(a => a.name === 'Ratatouille'), soul = px.find(a => a.name === 'Soul');
 assert.equal(up.count, 2); assert.equal(up.points, 2); // 66.7%
 assert.equal(cars.count, 1); assert.equal(cars.points, 4);
-assert.equal(rat.count, 1); assert.equal(soul.points, 10);
+assert.equal(rat.count, 1); assert.equal(soul.points, 7);
 
 // Decisions override + are reused
 const res2 = processAll({ keys, decisions: { pixar: { monsters: { t: 'm', a: 'PX-monstersinc' } } }, responses: [{ id: 'a', answers: { pixar: 'Monsters' } }, { id: 'b', answers: { pixar: 'monsters' } }], questions: [{ catId: 'pixar' }] });

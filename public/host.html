@@ -80,7 +80,7 @@
     <h1 class="q" id="ctext">Choose a category on the left to begin.</h1>
     <div class="row">
       <button class="btn" id="showq" disabled>Show question</button>
-      <button class="btn" id="timer" disabled>Start 10-second timer <kbd>T</kbd></button>
+      <button class="btn" id="timer" disabled>Start 15-second timer <kbd>T</kbd></button>
       <button class="btn ghost" id="logo">Show logo</button>
     </div>
     <div class="judge">
@@ -145,7 +145,7 @@ function selectCat(id, keep) {
 }
 function renderUsed() {
   const u = game.used[cat.catId] || [];
-  $('used').innerHTML = u.length ? '<h3 style="width:100%;margin:0 0 4px">Already given this round</h3>' + u.map(x => `<span class="chip ${x.points === 10 ? 'd' : ''}">${esc(x.name)} · ${x.points}</span>`).join('') : '';
+  $('used').innerHTML = u.length ? '<h3 style="width:100%;margin:0 0 4px">Already given this round</h3>' + u.map(x => `<span class="chip ${x.points === 7 ? 'd' : ''}">${esc(x.name)} · ${x.points}</span>`).join('') : '';
 }
 function aliasesOf(id) { return S.keys.categories.find(c => c.id === cat.catId)?.answers.find(a => a.id === id); }
 function search(q) {
@@ -197,8 +197,8 @@ function showVerdict(v) {
   verdict = v; const el = $('verdict');
   const already = v.a && (game.used[cat.catId] || []).some(x => x.id === v.a.id);
   if (v.kind === 'match') {
-    el.className = 'verdict on' + (v.a.points === 10 ? ' deep' : '');
-    el.innerHTML = `<div class="name">${esc(v.a.name)}</div><div class="meta">${v.a.points === 10 ? '<b>DEEP CUT</b> · ' : ''}<b>${v.a.points ?? '—'} points</b> · ${fmt(v.a.pct)} of participants (${v.a.count}/${v.a.total}) · ${esc(v.a.cls)}${v.said && k(v.said) !== k(v.a.name) ? ` · heard “${esc(v.said)}”` : ''}${already ? ' · <b style="color:var(--gold)">already given this round</b>' : ''}</div>
+    el.className = 'verdict on' + (v.a.cls === 'DEEP CUT' ? ' deep' : '');
+    el.innerHTML = `<div class="name">${esc(v.a.name)}</div><div class="meta">${v.a.cls === 'DEEP CUT' ? '<b>DEEP CUT</b> · ' : ''}<b>${v.a.points ?? '—'} points</b> · ${fmt(v.a.pct)} of participants (${v.a.count}/${v.a.total}) · ${esc(v.a.cls)}${v.said && k(v.said) !== k(v.a.name) ? ` · heard “${esc(v.said)}”` : ''}${already ? ' · <b style="color:var(--gold)">already given this round</b>' : ''}</div>
       <div class="row"><button class="btn" data-reveal>Reveal on screen ${game.teams.length ? '+ award ' + esc(game.teams[game.active]?.name || '') : ''}</button><button class="btn ghost" data-wrong>Rule incorrect instead</button></div>`;
   } else if (v.kind === 'choose') {
     el.className = 'verdict on';
@@ -230,7 +230,7 @@ document.addEventListener('click', e => {
 });
 $('check').onclick = check;
 $('showq').onclick = () => stage({ type: 'question', label: cat.label, text: cat.question });
-$('timer').onclick = () => { stage({ type: 'timer', label: cat.label, text: cat.question, ms: 10000, sent: Date.now() }); $('ans').focus(); };
+$('timer').onclick = () => { stage({ type: 'timer', label: cat.label, text: cat.question, ms: 15000, sent: Date.now() }); $('ans').focus(); };
 $('logo').onclick = () => stage({ type: 'idle' });
 $('board').onclick = () => { stage({ type: 'board', label: cat.label, answers: [...cat.answers].sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || a.name.localeCompare(b.name)) }); };
 $('nextcat').onclick = () => { if (!game.played.includes(cat.catId)) game.played.push(cat.catId); saveGame(); const i = S.results.indexOf(cat); const n = S.results[(i + 1) % S.results.length]; selectCat(n.catId); stage({ type: 'idle' }); };
@@ -240,7 +240,7 @@ $('resetscores').onclick = () => { if (!$('resetscores').dataset.armed) { $('res
 $('addteam').onsubmit = e => { e.preventDefault(); const n = $('teamname').value.trim(); if (!n) return; game.teams.push({ name: n, score: 0 }); $('teamname').value = ''; saveGame(); renderTeams(); pushScores(); };
 function renderTeams() {
   $('teams').innerHTML = game.teams.map((t, i) => `<div class="team ${i === game.active ? 'on' : ''}"><input type="radio" name="active" data-active="${i}" ${i === game.active ? 'checked' : ''} aria-label="Up next: ${esc(t.name)}"><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span>
-    <div class="ctl"><button data-plus="1" data-i="${i}">+1</button><button data-plus="5" data-i="${i}">+5</button><button data-plus="10" data-i="${i}">+10</button><button data-plus="-1" data-i="${i}">−1</button><button data-rm="${i}" aria-label="Remove team">✕</button></div></div>`).join('') || '<p class="onscreen">Add teams to track scores. The highlighted team gets the points when you reveal a correct answer, then play passes to the next team.</p>';
+    <div class="ctl"><button data-plus="1" data-i="${i}">+1</button><button data-plus="5" data-i="${i}">+5</button><button data-plus="7" data-i="${i}">+7</button><button data-plus="-1" data-i="${i}">−1</button><button data-rm="${i}" aria-label="Remove team">✕</button></div></div>`).join('') || '<p class="onscreen">Add teams to track scores. The highlighted team gets the points when you reveal a correct answer, then play passes to the next team.</p>';
 }
 document.addEventListener('change', e => { if (e.target.dataset.active != null) { game.active = +e.target.dataset.active; saveGame(); renderTeams(); } });
 document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 't' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && cat) $('timer').click(); });

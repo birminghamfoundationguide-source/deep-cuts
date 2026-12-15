@@ -143,6 +143,7 @@ with sync_playwright() as p:
     brow.locator('button.chip', has_text='George W. Bush').click()
     a.wait_for_timeout(500)
     a.goto(BASE + '/admin#results')
+    a.click('[data-view="table"]')
     a.select_option('#rescat', 'presidents')
     gw = a.locator('tr', has=a.locator('td', has_text='George W. Bush')).first
     expect(gw).to_contain_text('2 / 2')
@@ -151,7 +152,8 @@ with sync_playwright() as p:
     a.screenshot(path=f'{OUT}/13-admin-results.png', full_page=False)
     a.click('#deeponly'); a.wait_for_timeout(200)
     assert a.locator('tr.deep').count() > 50
-    ok('Deep Cuts filter shows zero-response answers with 10 points')
+    ok('Deep Cuts filter shows zero-response answers with 7 points')
+    a.click('#deeponly'); a.select_option('#rescat', ''); a.click('[data-view="tiers"]'); a.wait_for_timeout(200); a.screenshot(path=f'{OUT}/17-admin-tiers.png', full_page=False)
     a.goto(BASE + '/admin#keys')
     a.locator('[data-kcat="pixar"]').click()
     a.screenshot(path=f'{OUT}/14-admin-keys.png', full_page=False)

@@ -91,7 +91,7 @@
 <section class="scene" id="reveal"><div class="label" id="rlabel"></div><h1 id="rname"></h1>
   <div class="rrow"><div class="pop"><div class="k" id="rk">Survey said</div><div class="track"><i id="rbar"></i></div><div class="v" id="rpct">0%</div><div class="cls" id="rcls"></div></div>
   <div class="ptsbig" id="rpts"><b id="rptsn">0</b><span>points</span></div></div></section>
-<section class="scene" id="deep"><div class="flash"></div><div class="slash"></div><div id="shards"></div><div class="word"><span class="a">Deep<br>Cut</span><span class="b" aria-hidden="true">Deep<br>Cut</span></div><div class="name" id="dname"></div><div class="ten">Nobody said it · 10 points</div></section>
+<section class="scene" id="deep"><div class="flash"></div><div class="slash"></div><div id="shards"></div><div class="word"><span class="a">Deep<br>Cut</span><span class="b" aria-hidden="true">Deep<br>Cut</span></div><div class="name" id="dname"></div><div class="ten">Nobody said it · 7 points</div></section>
 <section class="scene" id="wrong"><div class="label">Not on the list</div><div><span class="said" id="wsaid"></span></div><h2>Incorrect</h2><p>0 points</p></section>
 <section class="scene" id="board"><div class="label" id="blabel"></div><h2>The full answer board</h2><div class="bgrid" id="bgrid"></div></section>
 <div class="scores" id="scores"></div>
@@ -119,7 +119,7 @@ function handle(m) {
     }
   }
   if (m.type === 'reveal') {
-    if (m.points === 10) {
+    if (m.cls === 'DEEP CUT') {
       $('dname').textContent = m.name;
       const sh = $('shards'); sh.innerHTML = '';
       for (let i = 0; i < 18; i++) { const s = document.createElement('i'); s.className = 'shard'; s.style.left = (45 + Math.random() * 10) + '%'; s.style.top = '50%'; s.style.setProperty('--x', (Math.random() * 120 - 60) + 'vw'); s.style.setProperty('--y', (Math.random() * 100 - 50) + 'vh'); s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); sh.append(s); }
@@ -139,7 +139,7 @@ function handle(m) {
   if (m.type === 'board') {
     $('blabel').textContent = m.label || '';
     $('bgrid').innerHTML = '';
-    m.answers.forEach((a, i) => { const d = document.createElement('div'); if (a.points === 10) d.className = 'd'; d.style.animationDelay = (i * 25) + 'ms'; const n = document.createElement('span'); n.textContent = a.name; const p = document.createElement('em'); p.textContent = fmt(a.pct); const b = document.createElement('b'); b.textContent = a.points ?? '—'; d.append(n, p, b); $('bgrid').append(d); });
+    m.answers.forEach((a, i) => { const d = document.createElement('div'); if (a.cls === 'DEEP CUT') d.className = 'd'; d.style.animationDelay = (i * 25) + 'ms'; const n = document.createElement('span'); n.textContent = a.name; const p = document.createElement('em'); p.textContent = fmt(a.pct); const b = document.createElement('b'); b.textContent = a.points ?? '—'; d.append(n, p, b); $('bgrid').append(d); });
     show('board');
   }
 }

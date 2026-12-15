@@ -66,6 +66,16 @@
   .catcard h3 { font-size: 24px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
   .catcard h3 small { font-family: var(--body); font-weight: 600; font-size: 14px; color: var(--ink-soft); font-variation-settings: 'wdth' 100; }
   .scroll { overflow-x: auto; }
+  .tiers { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .tier { background: #fff; border-radius: 12px; padding: 12px; }
+  .tier.deep7 { background: var(--black); color: var(--cream); }
+  .tier .th { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 2px solid currentColor; }
+  .tier .th small { color: var(--ink-soft); }
+  .tier.deep7 .th small { color: var(--mute); }
+  .tier .ta { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-size: 14px; font-weight: 600; border-bottom: 1px solid #eadcc6; }
+  .tier.deep7 .ta { border-color: var(--gray2); }
+  .tier .ta em { font-style: normal; font-weight: 500; color: var(--ink-soft); }
+  .tier.deep7 .ta em { color: var(--mute); }
 
   /* review */
   .rv { display: grid; grid-template-columns: 28px minmax(0, 1.2fr) 70px minmax(0, 1.4fr) auto; gap: 14px; align-items: center; padding: 14px 4px; border-bottom: 1px solid #e3d5c0; }
@@ -183,7 +193,7 @@ const k = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLower
 const fmtPct = p => p == null ? '—' : (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
 const when = iso => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
 let S = null, view = 'overview', surveyId = null, dirty = false;
-const ui = { rvTab: 'pending', rvCat: '', rvQ: '', sel: new Set(), resCat: '', resCls: '', resQ: '', resSort: 'pop', keyCat: null, rsQ: '' };
+const ui = { rvTab: 'pending', rvCat: '', rvQ: '', sel: new Set(), resCat: '', resCls: '', resQ: '', resSort: 'pop', resView: 'tiers', keyCat: null, rsQ: '' };
 
 // ---------- network ----------
 async function api(path, opts = {}) {
@@ -279,7 +289,7 @@ function overview() {
       <div class="card stat"><div class="k">Possible correct answers</div><div class="v num">${totalAns}</div><div class="muted">Eligibility cutoff ${esc(S.keys.cutoff || '')}</div></div>
       <div class="card stat"><div class="k">Answers needing review</div><div class="v num">${pend}</div><div class="muted">${unres ? unres + ' left unresolved · ' : ''}<a href="#review">Open review queue</a></div></div>
       <div class="card stat"><div class="k">Most recent submission</div><div class="v" style="font-size:26px">${last ? esc(when(last.createdAt)) : '—'}</div><div class="muted">${last ? esc(last.pid) : 'No responses yet'}</div></div>
-      <div class="card stat"><div class="k">Deep cuts right now</div><div class="v num">${n ? S.results.reduce((t, c) => t + c.answers.filter(a => a.points === 10).length, 0) : '—'}</div><div class="muted">Correct answers nobody named</div></div>
+      <div class="card stat"><div class="k">Deep cuts right now</div><div class="v num">${n ? S.results.reduce((t, c) => t + c.answers.filter(a => a.cls === 'DEEP CUT').length, 0) : '—'}</div><div class="muted">Correct answers nobody named</div></div>
     </div>
     <p class="live" style="margin-top:18px">Updates automatically every 10 seconds.</p>`;
 }
@@ -408,25 +418,32 @@ function results() {
     if (q) rows = rows.filter(a => k(a.name).includes(q));
     rows.sort(sorter);
     if (!rows.length) return '';
-    const deep = c.answers.filter(a => a.points === 10).length;
+    const deep = c.answers.filter(a => a.cls === 'DEEP CUT').length;
+    if (ui.resView === 'tiers') {
+      const tiers = [[1, '81–100%'], [2, '61–80%'], [3, '41–60%'], [4, '21–40%'], [5, '1–20%'], [7, 'Nobody said it']];
+      return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} deep cut${deep === 1 ? '' : 's'}</small></h3><p class="muted" style="margin:0 0 12px">${esc(c.question || '')}</p>
+        ${n ? `<div class="tiers">${tiers.map(([pt, rng]) => { const list = rows.filter(a => a.points === pt); return `<div class="tier ${pt === 7 ? 'deep7' : ''}"><div class="th"><span class="pts ${pt === 7 ? 'p7' : ''}">${pt}</span><span><b>${pt === 1 ? '1 point' : pt + ' points'}</b><br><small>${rng}</small></span></div>${list.length ? list.map(a => `<div class="ta"><span>${esc(a.name)}</span><em class="num">${fmtPct(a.pct)}</em></div>`).join('') : '<div class="ta muted">—</div>'}</div>`; }).join('')}</div>` : '<p class="muted">Waiting for the first completed survey.</p>'}</div>`;
+    }
     return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} deep cut${deep === 1 ? '' : 's'}</small></h3><p class="muted" style="margin:0 0 10px">${esc(c.question || '')}</p>
       <div class="scroll"><table><thead><tr><th>Answer</th><th class="r">Responses</th><th>Popularity</th><th class="r">Points</th><th>Classification</th></tr></thead><tbody>
-      ${rows.map(a => `<tr class="${a.points === 10 ? 'deep' : ''}"><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts ${a.points === 10 ? 'p10' : ''}">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td></tr>`).join('')}
+      ${rows.map(a => `<tr class="${a.cls === 'DEEP CUT' ? 'deep' : ''}"><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts ${a.cls === 'DEEP CUT' ? 'p7' : ''}">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td></tr>`).join('')}
       </tbody></table></div></div>`;
   }).join('');
   $('#v-results').innerHTML = `
-    <h2>Results</h2><p class="sub">Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer. Every correct answer is listed, including those nobody named.</p>
+    <h2>Results</h2><p class="sub">Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer: 81–100% = 1, 61–80% = 2, 41–60% = 3, 21–40% = 4, 1–20% = 5, and nobody = 7. Every correct answer is listed, including those nobody named.</p>
     ${S.frozenAt ? `<div class="banner dark">Frozen ${esc(when(S.frozenAt))}. These scores stay fixed for gameplay. Unfreeze in Survey settings to see live numbers.</div>` : s.status === 'open' ? '<div class="banner">Provisional: the survey is still open, so these numbers will change.</div>' : ''}
     ${!n ? '<div class="banner">No points yet. Points are assigned once at least one participant has completed the survey.</div>' : ''}
     <div class="toolbar">
       <select id="rescat"><option value="">All categories</option>${S.results.map(c => `<option value="${c.catId}" ${ui.resCat === c.catId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
       <select id="rescls"><option value="">All classifications</option>${classes.map(x => `<option ${ui.resCls === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <div class="seg"><button data-view="tiers" class="${ui.resView === 'tiers' ? 'on' : ''}">Tier board</button><button data-view="table" class="${ui.resView === 'table' ? 'on' : ''}">Table</button></div>
       <div class="seg"><button data-sort="pop" class="${ui.resSort === 'pop' ? 'on' : ''}">Popularity</button><button data-sort="pts" class="${ui.resSort === 'pts' ? 'on' : ''}">Points</button><button data-sort="az" class="${ui.resSort === 'az' ? 'on' : ''}">A–Z</button></div>
       <input type="search" id="resq" placeholder="Search answers" value="${esc(ui.resQ)}" style="flex:1 1 180px">
       <button class="btn sm ${ui.resCls === 'DEEP CUT' ? 'dark' : 'ghost'}" id="deeponly">Deep cuts only</button>
     </div>
     <div class="toolbar">
       <a class="btn sm" href="/api/admin/export?type=results&survey=${esc(S.surveyId)}">Export results CSV</a>
+      <a class="btn sm" href="/api/admin/export?type=video&survey=${esc(S.surveyId)}">Export video round sheet</a>
       <a class="btn sm" href="/api/admin/export?type=gamekey&survey=${esc(S.surveyId)}">Export game answer key</a>
       ${S.surveyId === S.current && !S.frozenAt ? '<button class="btn sm dark" id="freeze">Freeze final results</button>' : ''}
     </div>
@@ -482,6 +499,7 @@ document.addEventListener('click', async e => {
   if (d.status) { const open = d.status === 'open'; const ok = await modal({ title: open ? 'Open the survey?' : 'Close the survey?', html: `<p>${open ? 'People with the link will be able to submit responses.' : 'New submissions will be refused. Anyone mid-survey will see a closed message when they submit.'}</p>`, confirm: open ? 'Open survey' : 'Close survey' }); if (ok) act('setStatus', { status: d.status }, open ? 'Survey opened' : 'Survey closed'); return; }
   if (d.rvtab) { ui.rvTab = d.rvtab; ui.sel.clear(); return review(); }
   if (d.sort) { ui.resSort = d.sort; return results(); }
+  if (d.view) { ui.resView = d.view; return results(); }
   if (d.kcat) { ui.keyCat = d.kcat; return keys(); }
   if (t.id === 'deeponly') { ui.resCls = ui.resCls === 'DEEP CUT' ? '' : 'DEEP CUT'; return results(); }
   if (t.id === 'logout') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); location.reload(); return; }
