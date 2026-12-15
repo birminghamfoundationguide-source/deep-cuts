@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP CUTS — Host</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dc.css">
+<style>
+  body { background: var(--black); color: var(--cream); min-height: 100dvh; }
+  header { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 14px 20px; border-bottom: 1px solid var(--gray2); }
+  header .logo { font-size: 28px; }
+  header .sp { flex: 1; }
+  .pill { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 99px; background: var(--gray); }
+  .pill.warn { background: var(--gold); color: var(--black); }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr) 300px; gap: 0; min-height: calc(100dvh - 70px); }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  aside, .center, .right { padding: 20px; }
+  aside { border-right: 1px solid var(--gray2); }
+  .right { border-left: 1px solid var(--gray2); }
+  h3 { font-size: 15px; font-variation-settings: 'wdth' 110; color: var(--mute); margin: 0 0 12px; font-weight: 800; }
+  .cats { display: grid; gap: 6px; }
+  .cats button { text-align: left; background: var(--gray); border: 2px solid transparent; border-radius: 12px; padding: 10px 12px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .cats button small { color: var(--mute); font-weight: 600; }
+  .cats button.on { border-color: var(--gold); }
+  .cats button.played { opacity: .55; }
+  .q { font-size: clamp(28px, 3.6vw, 44px); margin: 6px 0 18px; text-wrap: balance; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .judge { background: var(--gray); border-radius: 18px; padding: 20px; margin-top: 22px; }
+  .combo { position: relative; flex: 1 1 280px; }
+  .combo input { width: 100%; background: var(--black); color: var(--cream); border: 2px solid var(--gray2); border-radius: 12px; padding: 12px 14px; font-size: 20px; min-height: 54px; }
+  .combo input:focus { outline: none; border-color: var(--gold); }
+  .menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--cream); color: var(--black); border-radius: 12px; z-index: 30; max-height: 320px; overflow: auto; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+  .menu div { padding: 10px 14px; cursor: pointer; font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+  .menu div small { font-weight: 500; color: var(--ink-soft); }
+  .menu div.hi, .menu div:hover { background: var(--gold); }
+  .verdict { margin-top: 18px; padding: 18px; border-radius: 14px; background: var(--black); display: none; }
+  .verdict.on { display: block; }
+  .verdict .name { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 34px; line-height: 1.05; }
+  .verdict .meta { color: var(--mute); margin: 6px 0 14px; }
+  .verdict .meta b { color: var(--cream); }
+  .verdict.deep { box-shadow: inset 0 0 0 3px var(--gold); }
+  .verdict.no .name { color: var(--red); }
+  .used { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .used .chip { background: var(--gray2); color: var(--cream); }
+  .used .chip.d { background: var(--gold); color: var(--black); }
+  .teams { display: grid; gap: 8px; }
+  .team { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--gray); border-radius: 12px; padding: 10px; }
+  .team.on { box-shadow: inset 0 0 0 2px var(--gold); }
+  .team .nm { font-weight: 800; overflow-wrap: anywhere; }
+  .team .sc { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 28px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .team .ctl { grid-column: 2 / -1; display: flex; gap: 6px; flex-wrap: wrap; }
+  .team .ctl button { background: var(--black); border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 800; color: var(--cream); }
+  input[type=radio] { accent-color: var(--gold); width: 18px; height: 18px; }
+  .addteam { display: flex; gap: 6px; margin-top: 10px; }
+  .addteam input { flex: 1; background: var(--gray); border: 2px solid var(--gray2); color: var(--cream); border-radius: 10px; padding: 8px 10px; min-height: 42px; }
+  .stagebox { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--gray2); display: grid; gap: 8px; }
+  .onscreen { font-size: 13px; color: var(--mute); }
+  .onscreen b { color: var(--cream); }
+  .gate { min-height: 100dvh; display: grid; place-items: center; text-align: center; padding: 20px; }
+  kbd { background: var(--gray); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div><span class="spinner" style="color:var(--gold)"></span></div></div>
+<div id="app" hidden>
+<header>
+  <div class="logo" aria-label="Deep Cuts"><span class="top">Deep<br>Cuts</span><span class="bot" aria-hidden="true">Deep<br>Cuts</span></div>
+  <span class="pill" id="frozen"></span>
+  <span class="sp"></span>
+  <span class="onscreen">On screen: <b id="onscreen">Logo</b></span>
+  <button class="btn sm" id="openstage">Open audience screen</button>
+</header>
+<div class="layout">
+  <aside><h3>Categories</h3><div class="cats" id="cats"></div></aside>
+  <section class="center">
+    <h3 id="clabel">Pick a category</h3>
+    <h1 class="q" id="ctext">Choose a category on the left to begin.</h1>
+    <div class="row">
+      <button class="btn" id="showq" disabled>Show question</button>
+      <button class="btn" id="timer" disabled>Start 10-second timer <kbd>T</kbd></button>
+      <button class="btn ghost" id="logo">Show logo</button>
+    </div>
+    <div class="judge">
+      <h3>Contestant's answer — private to you</h3>
+      <div class="row">
+        <div class="combo"><input id="ans" placeholder="Type what the contestant said…" autocomplete="off" disabled></div>
+        <button class="btn" id="check" disabled>Check</button>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="used" id="used"></div>
+    <div class="stagebox">
+      <div class="row"><button class="btn ghost sm" id="board" disabled>Reveal full answer board</button><button class="btn ghost sm" id="nextcat" disabled>Next category →</button></div>
+      <div class="onscreen">The full answer key never appears on the audience screen unless you press “Reveal full answer board”.</div>
+    </div>
+  </section>
+  <section class="right">
+    <h3>Teams &amp; scores</h3>
+    <div class="teams" id="teams"></div>
+    <form class="addteam" id="addteam"><input id="teamname" placeholder="Add a team or contestant" maxlength="40"><button class="btn sm">Add</button></form>
+    <div class="row" style="margin-top:12px"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="showscores" checked style="accent-color:var(--gold);width:18px;height:18px"> Show scores on screen</label></div>
+    <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="resetscores">Reset scores</button></div>
+  </section>
+</div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const k = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+const fmt = p => p == null ? '—' : (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+let S, cat = null, verdict = null, lastStage = { type: 'idle' };
+const game = store.get('dc_host_game', { teams: [], active: 0, used: {}, played: [] });
+const saveGame = () => store.set('dc_host_game', game);
+const ch = 'BroadcastChannel' in window ? new BroadcastChannel('deepcuts-stage') : null;
+function stage(msg) {
+  if (msg.type !== 'scores') { lastStage = msg; $('onscreen').textContent = { idle: 'Logo', question: 'Question', timer: 'Timer', reveal: 'Answer', wrong: 'Incorrect', board: 'Full board' }[msg.type] || msg.type; }
+  ch?.postMessage(msg); store.set('dc_stage', { t: Date.now(), msg });
+}
+ch && (ch.onmessage = e => { if (e.data?.type === 'hello') { stage(lastStage); pushScores(); } });
+const pushScores = () => stage({ type: 'scores', show: $('showscores').checked, teams: game.teams });
+
+async function load() {
+  const r = await fetch('/api/admin/state', { cache: 'no-store', credentials: 'same-origin' });
+  if (r.status === 401) { $('gate').innerHTML = '<div><div class="logo" style="font-size:80px;margin-bottom:24px"><span class="top">Deep<br>Cuts</span><span class="bot">Deep<br>Cuts</span></div><p>Sign in to the dashboard first, then come back.</p><a class="btn" href="/admin">Sign in</a></div>'; return; }
+  S = await r.json();
+  $('gate').hidden = true; $('app').hidden = false;
+  $('frozen').textContent = S.frozenAt ? 'Scores frozen' : S.counted ? `Live scores · ${S.counted} participants` : 'No survey data yet';
+  $('frozen').className = 'pill' + (S.frozenAt ? '' : ' warn');
+  renderCats(); renderTeams(); if (cat) selectCat(cat.catId, true);
+}
+function renderCats() {
+  $('cats').innerHTML = S.results.map((c, i) => `<button data-cat="${esc(c.catId)}" class="${cat?.catId === c.catId ? 'on' : ''} ${game.played.includes(c.catId) ? 'played' : ''}"><span>${i + 1}. ${esc(c.label)}</span><small>${c.answers.length}</small></button>`).join('');
+}
+function selectCat(id, keep) {
+  cat = S.results.find(c => c.catId === id);
+  $('clabel').textContent = cat.label; $('ctext').textContent = cat.question;
+  ['showq', 'timer', 'ans', 'check', 'board', 'nextcat'].forEach(x => $(x).disabled = false);
+  if (!keep) { $('ans').value = ''; verdict = null; $('verdict').className = 'verdict'; }
+  renderCats(); renderUsed();
+}
+function renderUsed() {
+  const u = game.used[cat.catId] || [];
+  $('used').innerHTML = u.length ? '<h3 style="width:100%;margin:0 0 4px">Already given this round</h3>' + u.map(x => `<span class="chip ${x.points === 10 ? 'd' : ''}">${esc(x.name)} · ${x.points}</span>`).join('') : '';
+}
+function aliasesOf(id) { return S.keys.categories.find(c => c.id === cat.catId)?.answers.find(a => a.id === id); }
+function search(q) {
+  const qk = k(q); if (!qk) return [];
+  const out = [];
+  for (const a of cat.answers) {
+    const full = aliasesOf(a.id) || { aliases: [] };
+    let score = 99, via = '';
+    const nk = k(a.name);
+    if (nk === qk) score = -1; else if (nk.startsWith(qk)) score = 0; else if (nk.includes(qk)) score = 2;
+    for (const al of [...(full.aliases || []), ...(full.misspellings || [])]) { const ak = k(al); if (ak === qk && score > -1) { score = -0.5; via = al; } else if (ak.startsWith(qk) && score > 1) { score = 1; via = al; } }
+    if (score < 99) out.push({ a, score, via });
+  }
+  return out.sort((x, y) => x.score - y.score).slice(0, 10);
+}
+let hi = 0;
+function menu() {
+  const wrap = $('ans').parentElement; let m = wrap.querySelector('.menu');
+  const list = search($('ans').value);
+  if (!list.length) { m?.remove(); return; }
+  if (!m) { m = document.createElement('div'); m.className = 'menu'; wrap.append(m); }
+  hi = -1;
+  m.innerHTML = list.map(x => `<div data-pick="${esc(x.a.id)}"><span>${esc(x.a.name)}${x.via ? ` <small>“${esc(x.via)}”</small>` : ''}</span><small>${x.a.points ?? '—'} pts</small></div>`).join('');
+}
+$('ans').addEventListener('input', menu);
+$('ans').addEventListener('keydown', e => {
+  const items = [...document.querySelectorAll('.menu [data-pick]')];
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) { e.preventDefault(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach((x, i) => x.classList.toggle('hi', i === hi)); }
+  if (e.key === 'Enter') { e.preventDefault(); if (hi >= 0 && items[hi]) choose(items[hi].dataset.pick); else check(); }
+  if (e.key === 'Escape') document.querySelector('.menu')?.remove();
+});
+document.addEventListener('mousedown', e => { const p = e.target.closest('[data-pick]'); if (p) { e.preventDefault(); choose(p.dataset.pick); } else if (!e.target.closest('.combo')) document.querySelector('.menu')?.remove(); });
+function choose(id) { document.querySelector('.menu')?.remove(); const a = cat.answers.find(x => x.id === id); $('ans').value = a.name; showVerdict({ kind: 'match', a, said: a.name }); }
+
+async function check() {
+  const text = $('ans').value.trim(); if (!text) return;
+  document.querySelector('.menu')?.remove();
+  $('check').disabled = true;
+  try {
+    const r = await fetch('/api/admin/judge', { method: 'POST', headers: { 'content-type': 'application/json', 'x-deepcuts': '1' }, body: JSON.stringify({ catId: cat.catId, text }) });
+    const d = await r.json();
+    if (d.kind === 'match') showVerdict({ kind: 'match', a: cat.answers.find(x => x.id === d.answerId), said: text, conf: d.confidence });
+    else if (d.kind === 'review' && d.candidates.length) showVerdict({ kind: 'choose', candidates: d.candidates, said: text });
+    else showVerdict({ kind: 'wrong', said: text });
+  } catch { showVerdict({ kind: 'wrong', said: text, err: true }); }
+  $('check').disabled = false;
+}
+function showVerdict(v) {
+  verdict = v; const el = $('verdict');
+  const already = v.a && (game.used[cat.catId] || []).some(x => x.id === v.a.id);
+  if (v.kind === 'match') {
+    el.className = 'verdict on' + (v.a.points === 10 ? ' deep' : '');
+    el.innerHTML = `<div class="name">${esc(v.a.name)}</div><div class="meta">${v.a.points === 10 ? '<b>DEEP CUT</b> · ' : ''}<b>${v.a.points ?? '—'} points</b> · ${fmt(v.a.pct)} of participants (${v.a.count}/${v.a.total}) · ${esc(v.a.cls)}${v.said && k(v.said) !== k(v.a.name) ? ` · heard “${esc(v.said)}”` : ''}${already ? ' · <b style="color:var(--gold)">already given this round</b>' : ''}</div>
+      <div class="row"><button class="btn" data-reveal>Reveal on screen ${game.teams.length ? '+ award ' + esc(game.teams[game.active]?.name || '') : ''}</button><button class="btn ghost" data-wrong>Rule incorrect instead</button></div>`;
+  } else if (v.kind === 'choose') {
+    el.className = 'verdict on';
+    el.innerHTML = `<div class="name" style="font-size:24px">Could be more than one answer</div><div class="meta">“${esc(v.said)}” — pick the one the contestant means, or rule it incorrect.</div><div class="row">${v.candidates.map(c => `<button class="btn ghost sm" data-pickc="${esc(c.id)}">${esc(c.name)}</button>`).join('')}<button class="btn sm danger" data-wrong>Incorrect</button></div>`;
+  } else {
+    el.className = 'verdict on no';
+    el.innerHTML = `<div class="name">Not a correct answer</div><div class="meta">“${esc(v.said)}”${v.err ? ' (could not reach the server — check manually)' : ''}. Not in the answer key.</div><div class="row"><button class="btn danger" data-wrong>Show incorrect on screen</button></div>`;
+  }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.cat) return selectCat(t.dataset.cat);
+  if (t.dataset.pickc) return choose(t.dataset.pickc);
+  if ('reveal' in t.dataset) {
+    const a = verdict.a;
+    stage({ type: 'reveal', label: cat.label, name: a.name, pct: a.pct, count: a.count, total: a.total, points: a.points, cls: a.cls });
+    const list = game.used[cat.catId] = game.used[cat.catId] || [];
+    if (!list.some(x => x.id === a.id)) list.push({ id: a.id, name: a.name, points: a.points });
+    if (game.teams[game.active] && a.points) { game.teams[game.active].score += a.points; game.active = (game.active + 1) % game.teams.length; }
+    saveGame(); renderUsed(); renderTeams(); pushScores(); $('ans').value = ''; $('verdict').className = 'verdict';
+  }
+  if ('wrong' in t.dataset) {
+    stage({ type: 'wrong', text: verdict.said });
+    if (game.teams.length) game.active = (game.active + 1) % game.teams.length;
+    saveGame(); renderTeams(); $('ans').value = ''; $('verdict').className = 'verdict';
+  }
+  if (t.dataset.plus) { const tm = game.teams[+t.dataset.i]; tm.score += +t.dataset.plus; saveGame(); renderTeams(); pushScores(); }
+  if (t.dataset.rm) { game.teams.splice(+t.dataset.rm, 1); game.active = 0; saveGame(); renderTeams(); pushScores(); }
+});
+$('check').onclick = check;
+$('showq').onclick = () => stage({ type: 'question', label: cat.label, text: cat.question });
+$('timer').onclick = () => { stage({ type: 'timer', label: cat.label, text: cat.question, ms: 10000, sent: Date.now() }); $('ans').focus(); };
+$('logo').onclick = () => stage({ type: 'idle' });
+$('board').onclick = () => { stage({ type: 'board', label: cat.label, answers: [...cat.answers].sort((a, b) => (b.points ?? 0) - (a.points ?? 0) || a.name.localeCompare(b.name)) }); };
+$('nextcat').onclick = () => { if (!game.played.includes(cat.catId)) game.played.push(cat.catId); saveGame(); const i = S.results.indexOf(cat); const n = S.results[(i + 1) % S.results.length]; selectCat(n.catId); stage({ type: 'idle' }); };
+$('openstage').onclick = () => { window.open('/stage', 'dcstage', 'popup,width=1280,height=720'); setTimeout(() => { stage(lastStage); pushScores(); }, 1200); };
+$('showscores').onchange = pushScores;
+$('resetscores').onclick = () => { if (!$('resetscores').dataset.armed) { $('resetscores').dataset.armed = 1; $('resetscores').textContent = 'Click again to reset'; setTimeout(() => { delete $('resetscores').dataset.armed; $('resetscores').textContent = 'Reset scores'; }, 3000); return; } game.teams.forEach(t => t.score = 0); game.used = {}; game.played = []; saveGame(); renderTeams(); renderCats(); if (cat) renderUsed(); pushScores(); delete $('resetscores').dataset.armed; $('resetscores').textContent = 'Reset scores'; };
+$('addteam').onsubmit = e => { e.preventDefault(); const n = $('teamname').value.trim(); if (!n) return; game.teams.push({ name: n, score: 0 }); $('teamname').value = ''; saveGame(); renderTeams(); pushScores(); };
+function renderTeams() {
+  $('teams').innerHTML = game.teams.map((t, i) => `<div class="team ${i === game.active ? 'on' : ''}"><input type="radio" name="active" data-active="${i}" ${i === game.active ? 'checked' : ''} aria-label="Up next: ${esc(t.name)}"><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span>
+    <div class="ctl"><button data-plus="1" data-i="${i}">+1</button><button data-plus="5" data-i="${i}">+5</button><button data-plus="10" data-i="${i}">+10</button><button data-plus="-1" data-i="${i}">−1</button><button data-rm="${i}" aria-label="Remove team">✕</button></div></div>`).join('') || '<p class="onscreen">Add teams to track scores. The highlighted team gets the points when you reveal a correct answer, then play passes to the next team.</p>';
+}
+document.addEventListener('change', e => { if (e.target.dataset.active != null) { game.active = +e.target.dataset.active; saveGame(); renderTeams(); } });
+document.addEventListener('keydown', e => { if (e.key.toLowerCase() === 't' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && cat) $('timer').click(); });
+load();
+}
+</script>
+</body>
+</html>

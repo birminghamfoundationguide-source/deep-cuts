@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DEEP CUTS — Survey</title>
+<meta name="description" content="Help build a new trivia game. Eleven quick categories, one minute each.">
+<meta name="theme-color" content="#181818">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181818'/%3E%3Cpath d='M10 40 54 30' stroke='%23F4C34E' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dc.css">
+<style>
+  body { background: var(--black); color: var(--cream); min-height: 100dvh; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom)); min-height: 100dvh; display: flex; flex-direction: column; }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.on { display: flex; animation: rise .45s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .test { background: var(--gold); color: var(--black); font-weight: 800; font-size: 13px; text-align: center; padding: 6px; border-radius: 8px; margin-bottom: 12px; display: none; }
+
+  /* intro */
+  #intro .logo { font-size: clamp(88px, 29vw, 168px); margin: 6vh 0 4vh; }
+  .kicker { font-family: var(--display); font-weight: 800; font-variation-settings: 'wdth' 110; color: var(--gold); font-size: 15px; margin-bottom: 8px; }
+  .lede { font-size: 21px; line-height: 1.35; margin: 0 0 26px; max-width: 30ch; }
+  .rules { list-style: none; margin: 0 0 30px; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--gray2); }
+  .rules li { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--gray2); font-size: 16px; }
+  .rules b { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 22px; color: var(--gold); }
+  .go { margin-top: auto; display: grid; gap: 12px; }
+  .go .btn { min-height: 60px; font-size: 19px; width: 100%; }
+  .small { font-size: 13px; color: var(--mute); text-align: center; }
+
+  /* question */
+  .bar { height: 4px; background: var(--gray); border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: var(--gold); transform-origin: left; }
+  .qhead { display: flex; justify-content: space-between; align-items: flex-end; margin: 14px 0 20px; }
+  .count { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 15px; color: var(--mute); }
+  .count b { color: var(--cream); font-size: 30px; }
+  .clock { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 30px; font-variant-numeric: tabular-nums; }
+  .clock.low { color: var(--gold); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  #qtext { font-size: clamp(30px, 8.4vw, 46px); margin-bottom: 14px; text-wrap: balance; }
+  .note { background: var(--gray); border-left: 4px solid var(--gold); padding: 12px 14px; border-radius: 4px 10px 10px 4px; font-size: 14px; line-height: 1.45; margin: 0 0 14px; color: var(--cream2); }
+  textarea { width: 100%; flex: 1; min-height: 200px; max-height: 46dvh; resize: none; background: var(--gray); color: var(--cream); border: 2px solid var(--gray2); border-radius: var(--r); padding: 16px; font-size: 19px; line-height: 1.45; }
+  textarea:focus { outline: none; border-color: var(--gold); }
+  textarea::placeholder { color: #8a8278; }
+  .hint { font-size: 13px; color: var(--mute); margin: 8px 2px 16px; }
+  #next { width: 100%; min-height: 60px; font-size: 19px; margin-top: auto; }
+  .flash { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(24,24,24,.9); font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 64px; color: var(--gold); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .flash.on { opacity: 1; }
+
+  /* end states */
+  .center { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .big { font-size: clamp(44px, 13vw, 76px); }
+  .big em { font-style: normal; color: var(--gold); }
+  .pid { font-family: var(--display); font-weight: 800; letter-spacing: .04em; background: var(--gray); padding: 8px 14px; border-radius: 10px; display: inline-block; }
+  .err { background: var(--gray); border: 2px solid var(--red); padding: 16px; border-radius: var(--r); }
+  .hp { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="test" id="testbar">TEST MODE — this submission will be marked as a test</div>
+
+  <section class="screen" id="loading"><div class="center"><span class="spinner" style="color:var(--gold)"></span></div></section>
+
+  <section class="screen" id="intro">
+    <div class="logo anim" aria-label="Deep Cuts"><span class="top">Deep<br>Cuts</span><span class="bot" aria-hidden="true">Deep<br>Cuts</span></div>
+    <div class="kicker">The survey behind a new trivia game</div>
+    <p class="lede">Name as many right answers as you can. The answers nobody thinks of become the game's biggest points.</p>
+    <ul class="rules">
+      <li><b id="ncat">11</b><span>categories, one at a time</span></li>
+      <li><b>60s</b><span>for each one, with a timer. Move on whenever you run out of ideas.</span></li>
+      <li><b>a, b</b><span>Separate answers with commas or new lines. Spelling doesn't need to be perfect.</span></li>
+      <li><b>solo</b><span>No looking anything up and no asking for help. Your own memory only.</span></li>
+    </ul>
+    <div class="go">
+      <button class="btn" id="start">Start the survey</button>
+      <div class="small">Anonymous. No account needed. You can't go back to a category once you leave it.</div>
+    </div>
+  </section>
+
+  <section class="screen" id="question">
+    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+    <div class="qhead">
+      <div class="count" id="count"><b>1</b> / 11</div>
+      <div class="clock" id="clock" role="timer" aria-live="off">60</div>
+    </div>
+    <h1 id="qtext"></h1>
+    <p class="note" id="qnote" hidden></p>
+    <label class="sr" for="answer">Your answers</label>
+    <textarea id="answer" placeholder="Type every answer you can think of…" autocomplete="off" autocapitalize="words" spellcheck="false"></textarea>
+    <div class="hint">Commas or new lines between answers.</div>
+    <button class="btn" id="next">Next question</button>
+  </section>
+
+  <section class="screen" id="sending">
+    <div class="center">
+      <h1 class="big">Saving your<br><em>answers</em></h1>
+      <p id="sendmsg">Hang tight — this takes a second.</p>
+      <span class="spinner" style="color:var(--gold)"></span>
+      <div class="err" id="senderr" hidden>
+        <p style="margin:0 0 12px"><strong>We couldn't save your answers yet.</strong> <span id="errtext">Check your connection, then try again.</span> Your answers are kept on this device until they're saved.</p>
+        <button class="btn" id="retry">Try again</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="done">
+    <div class="center">
+      <div class="logo" style="font-size:64px" aria-hidden="true"><span class="top">Deep<br>Cuts</span><span class="bot">Deep<br>Cuts</span></div>
+      <h1 class="big">Thank <em>you.</em></h1>
+      <p style="font-size:19px;margin:0">Your answers are saved. They'll help decide which answers are common, and which are DEEP CUTS.</p>
+      <p style="margin:0">Your anonymous participant ID: <span class="pid" id="pid">—</span></p>
+      <p class="small" style="text-align:left">Please don't share the categories with anyone who hasn't taken the survey yet.</p>
+    </div>
+  </section>
+
+  <section class="screen" id="closed">
+    <div class="center">
+      <h1 class="big" id="closedtitle">The survey is <em>closed.</em></h1>
+      <p id="closedtext" style="font-size:19px">Thanks for stopping by. Responses aren't being collected right now.</p>
+    </div>
+  </section>
+  <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+</main>
+<div class="flash" id="flash">Time!</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const SECONDS = 60;
+  const params = new URLSearchParams(location.search);
+  const TEST = params.get('test') === '1';
+  const ls = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  const rid = () => { const a = new Uint8Array(18); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 256 | 0)); return Array.from(a, b => 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_'[b & 63]).join(''); };
+  const cookie = n => (document.cookie.split('; ').find(c => c.startsWith(n + '=')) || '').split('=')[1];
+
+  // Anonymous device token (localStorage + cookie, so clearing one keeps the other)
+  let device = ls.get('dc_device') || cookie('dc_device');
+  if (!device || !/^[A-Za-z0-9_-]{16,64}$/.test(device)) device = rid();
+  ls.set('dc_device', device);
+  document.cookie = `dc_device=${device}; max-age=31536000; path=/; samesite=lax`;
+  if (TEST) { $('testbar').style.display = 'block'; device = rid(); }
+
+  let survey = null, st = null, tick = null;
+  const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); };
+  const progressKey = () => 'dc_progress_' + survey.surveyId + (TEST ? '_test' : '');
+  const doneKey = () => 'dc_done_' + survey.surveyId;
+  const save = () => ls.set(progressKey(), st);
+
+  async function boot() {
+    show('loading');
+    try {
+      const r = await fetch('/api/survey', { cache: 'no-store' });
+      survey = await r.json();
+      if (!survey.ok) throw new Error();
+    } catch {
+      $('closedtitle').innerHTML = 'Can’t <em>connect.</em>';
+      $('closedtext').textContent = 'Check your internet connection and reload the page.';
+      return show('closed');
+    }
+    $('ncat').textContent = survey.questions.length;
+    const done = ls.get(doneKey());
+    if (done && !TEST) { $('pid').textContent = done.pid; return show('done'); }
+    st = ls.get(progressKey());
+    if (st && st.phase === 'sending') return send();
+    if (survey.status !== 'open') return show('closed');
+    if (st && st.phase === 'q') return resume();
+    show('intro');
+  }
+
+  $('start').onclick = () => {
+    st = { phase: 'q', i: 0, answers: {}, timings: [], submissionId: rid(), startedAt: new Date().toISOString(), deadline: Date.now() + SECONDS * 1000 };
+    save(); render(); focusBox();
+  };
+
+  function resume() {
+    if (Date.now() > st.deadline) return advance(true);
+    render();
+  }
+  function render() {
+    const q = survey.questions[st.i];
+    show('question');
+    $('count').innerHTML = `<b>${st.i + 1}</b> / ${survey.questions.length}`;
+    $('qtext').textContent = q.text;
+    $('qnote').hidden = !q.note; $('qnote').textContent = q.note || '';
+    $('answer').value = st.answers[q.catId] || '';
+    $('next').textContent = st.i === survey.questions.length - 1 ? 'Finish & submit' : 'Next question';
+    $('next').disabled = false;
+    clearInterval(tick); tick = setInterval(update, 200); update();
+  }
+  function update() {
+    const left = Math.max(0, st.deadline - Date.now());
+    const s = Math.ceil(left / 1000);
+    $('clock').textContent = s;
+    $('clock').classList.toggle('low', s <= 10);
+    $('barfill').style.transform = `scaleX(${left / (SECONDS * 1000)})`;
+    if (left <= 0) advance(true);
+  }
+  function focusBox() { try { $('answer').focus({ preventScroll: true }); } catch {} }
+  $('answer').addEventListener('input', () => { const q = survey.questions[st.i]; st.answers[q.catId] = $('answer').value; save(); });
+
+  let advancing = false;
+  function advance(timedOut) {
+    if (advancing) return; advancing = true;
+    clearInterval(tick);
+    const q = survey.questions[st.i];
+    st.answers[q.catId] = $('answer').value;
+    st.timings[st.i] = Math.round(Math.min(SECONDS, SECONDS - (st.deadline - Date.now()) / 1000));
+    const last = st.i >= survey.questions.length - 1;
+    const go = () => {
+      advancing = false;
+      if (last) { st.phase = 'sending'; save(); send(); return; }
+      st.i++; st.deadline = Date.now() + SECONDS * 1000; save(); render(); if (!timedOut) focusBox();
+    };
+    if (timedOut) { $('flash').classList.add('on'); setTimeout(() => { $('flash').classList.remove('on'); go(); }, 700); }
+    else go();
+  }
+  $('next').onclick = () => { $('next').disabled = true; advance(false); };
+
+  let sending = false;
+  async function send() {
+    if (sending) return; sending = true;
+    show('sending'); $('senderr').hidden = true; $('sendmsg').hidden = false;
+    const body = JSON.stringify({ surveyId: survey.surveyId, submissionId: st.submissionId, deviceToken: device, answers: st.answers, startedAt: st.startedAt, timings: st.timings, test: TEST, website: $('website').value });
+    let lastErr = '';
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body, signal: ctl.signal });
+        clearTimeout(to);
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.ok) {
+          if (!TEST) ls.set(doneKey(), { pid: d.participantId, at: Date.now() });
+          ls.del(progressKey());
+          $('pid').textContent = d.participantId; sending = false; return show('done');
+        }
+        if (r.status === 409 && d.code === 'already') { ls.del(progressKey()); $('closedtitle').innerHTML = 'Already <em>done.</em>'; $('closedtext').textContent = d.error; sending = false; return show('closed'); }
+        if (r.status === 403 || r.status === 409 || r.status === 400) { lastErr = d.error || 'The server refused this submission.'; break; }
+        lastErr = d.error || 'The server had a problem.';
+      } catch (e) { lastErr = 'The connection dropped.'; }
+      await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
+    }
+    sending = false;
+    $('sendmsg').hidden = true; $('errtext').textContent = lastErr + ' Check your connection, then try again.'; $('senderr').hidden = false;
+  }
+  $('retry').onclick = () => send();
+  window.addEventListener('beforeunload', e => { if (st && (st.phase === 'q' || sending)) { e.preventDefault(); e.returnValue = ''; } });
+
+  boot();
+}
+</script>
+</body>
+</html>

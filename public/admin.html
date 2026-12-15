@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP CUTS — Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#181818">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23181818'/%3E%3Cpath d='M10 40 54 30' stroke='%23F4C34E' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dc.css">
+<style>
+  body { background: var(--cream); color: var(--black); }
+  .shell { display: none; }
+  .authed .shell { display: block; } .authed #login { display: none; }
+  header { background: var(--black); color: var(--cream); }
+  .hin { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .hin .logo { font-size: 30px; }
+  .hin .sp { flex: 1; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--gray); }
+  .status i { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); }
+  .status.open i { background: var(--green); box-shadow: 0 0 0 4px rgba(143,199,138,.2); }
+  header select { background: var(--gray); color: var(--cream); border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600; }
+  nav { background: var(--black); position: sticky; top: 0; z-index: 20; border-top: 1px solid var(--gray); }
+  nav .in { max-width: 1240px; margin: 0 auto; padding: 0 12px; display: flex; overflow-x: auto; scrollbar-width: none; }
+  nav a { flex: none; color: var(--mute); text-decoration: none; padding: 14px 12px 12px; font-weight: 700; border-bottom: 3px solid transparent; font-size: 15px; }
+  nav a.on { color: var(--cream); border-color: var(--gold); }
+  nav a .badge { background: var(--gold); color: var(--black); border-radius: 999px; padding: 1px 7px; font-size: 12px; margin-left: 4px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 80px; }
+  .view { display: none; } .view.on { display: block; }
+  h2 { font-size: clamp(30px, 5vw, 46px); margin-bottom: 6px; }
+  .sub { color: var(--ink-soft); margin: 0 0 22px; max-width: 70ch; }
+  .card { background: #fff8ee; border: 1px solid #e3d5c0; border-radius: var(--r); padding: 20px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .stat .k { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+  .stat .v { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 40px; line-height: 1.05; margin-top: 4px; }
+  .hero { background: var(--black); color: var(--cream); border-radius: 20px; padding: clamp(22px, 4vw, 40px); display: grid; gap: 22px; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; margin-bottom: 16px; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+  .hero .huge { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: clamp(80px, 16vw, 170px); line-height: .85; }
+  .hero .huge small { font-size: .3em; color: var(--mute); }
+  .meter { height: 14px; background: var(--gray); border-radius: 999px; overflow: hidden; margin-top: 16px; }
+  .meter i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .6s; }
+  .linkrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .url { background: var(--gray); color: var(--cream); padding: 10px 14px; border-radius: 10px; font-weight: 600; overflow-wrap: anywhere; flex: 1 1 260px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .toolbar .sp { flex: 1; }
+  input[type=text], input[type=search], input[type=password], select, textarea { background: #fff; border: 2px solid #d9c9b1; border-radius: 10px; padding: 9px 12px; font-size: 16px; min-height: 44px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--black); }
+  .seg { display: inline-flex; background: #eadcc6; border-radius: 999px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+  .seg button { border: 0; background: transparent; border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 14px; }
+  .seg button.on { background: var(--black); color: var(--cream); }
+  .banner { padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; font-weight: 600; background: #f3e1b5; }
+  .banner.dark { background: var(--black); color: var(--cream); }
+  .muted { color: var(--ink-soft); }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; color: var(--ink-soft); font-weight: 700; padding: 8px 10px; border-bottom: 2px solid var(--black); }
+  td { padding: 10px; border-bottom: 1px solid #e3d5c0; vertical-align: middle; }
+  td.r, th.r { text-align: right; }
+  .popbar { display: flex; align-items: center; gap: 10px; min-width: 120px; }
+  .popbar span { flex: 1; height: 8px; background: #eadcc6; border-radius: 9px; overflow: hidden; }
+  .popbar i { display: block; height: 100%; background: var(--black); }
+  .deep td:first-child { font-weight: 800; }
+  .deep { background: #fff3cf; }
+  .catcard { margin-bottom: 22px; }
+  .catcard h3 { font-size: 24px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+  .catcard h3 small { font-family: var(--body); font-weight: 600; font-size: 14px; color: var(--ink-soft); font-variation-settings: 'wdth' 100; }
+  .scroll { overflow-x: auto; }
+
+  /* review */
+  .rv { display: grid; grid-template-columns: 28px minmax(0, 1.2fr) 70px minmax(0, 1.4fr) auto; gap: 14px; align-items: center; padding: 14px 4px; border-bottom: 1px solid #e3d5c0; }
+  .rv .txt { font-family: var(--display); font-weight: 800; font-variation-settings: 'wdth' 105; font-size: 19px; overflow-wrap: anywhere; }
+  .rv .cat { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .rv .var { font-size: 12px; color: var(--ink-soft); }
+  .rv .ppl { font-family: var(--display); font-weight: 900; font-size: 22px; text-align: center; }
+  .rv .ppl small { display: block; font-family: var(--body); font-size: 11px; font-weight: 600; color: var(--ink-soft); }
+  .rv .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .sugg { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .sugg button.chip { border: 2px solid var(--black); background: #fff; cursor: pointer; font-size: 14px; padding: .3em .8em; }
+  .sugg button.chip:hover { background: var(--gold); }
+  .conf { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 7px; background: #eadcc6; }
+  .tag.x { background: #f6c9bf; } .tag.m { background: #cfe8c8; } .tag.u { background: #f3e1b5; }
+  @media (max-width: 860px) { .rv { grid-template-columns: 28px 1fr auto; } .rv .sugg, .rv .acts { grid-column: 2 / -1; justify-content: flex-start; } }
+  .icon { width: 40px; height: 40px; border-radius: 999px; border: 2px solid var(--black); background: #fff; display: inline-grid; place-items: center; font-weight: 900; font-size: 17px; }
+  .icon.ok:hover { background: var(--green); } .icon.no:hover { background: var(--red); color: #fff; }
+  .combo { position: relative; min-width: 220px; flex: 1 1 220px; }
+  .combo input { width: 100%; }
+  .combo .menu { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 2px solid var(--black); border-radius: 12px; z-index: 30; max-height: 280px; overflow: auto; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+  .combo .menu div { padding: 10px 12px; cursor: pointer; font-weight: 600; }
+  .combo .menu div small { font-weight: 400; color: var(--ink-soft); margin-left: 6px; }
+  .combo .menu div.hi, .combo .menu div:hover { background: var(--gold); }
+  .combo .menu .none { color: var(--ink-soft); cursor: default; font-weight: 400; }
+  input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--black); }
+
+  /* keys */
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .pills button { border: 2px solid var(--black); background: transparent; border-radius: 999px; padding: 7px 13px; font-weight: 700; font-size: 14px; }
+  .pills button.on { background: var(--black); color: var(--cream); }
+  .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 12px 0; border-bottom: 1px solid #e3d5c0; align-items: center; }
+  .krow .nm { font-weight: 800; font-size: 17px; }
+  .krow .al { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .krow .al .chip.ms { background: #f3e1b5; }
+  .krow .id { font-size: 11px; color: var(--ink-soft); font-family: ui-monospace, monospace; }
+
+  /* responses */
+  details.resp { border-bottom: 1px solid #e3d5c0; }
+  details.resp summary { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px; padding: 12px 4px; align-items: center; cursor: pointer; list-style: none; }
+  details.resp summary::-webkit-details-marker { display: none; }
+  details.resp .pid { font-family: var(--display); font-weight: 900; letter-spacing: .03em; }
+  details.resp .body { padding: 4px 4px 18px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  details.resp .body div { background: #fff; border-radius: 10px; padding: 10px 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  details.resp .body b { display: block; font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; white-space: normal; }
+
+  /* settings */
+  .set { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+  .set .card h3 { font-size: 22px; margin-bottom: 6px; }
+  .set .card p { margin: 0 0 14px; color: var(--ink-soft); }
+  .qedit { display: grid; gap: 10px; margin: 12px 0; }
+  .qedit label { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+  .qedit input { width: 100%; }
+
+  /* login */
+  #login { min-height: 100dvh; background: var(--black); color: var(--cream); display: grid; place-items: center; padding: 24px; }
+  #login form { width: min(420px, 100%); display: grid; gap: 14px; }
+  #login .logo { font-size: 92px; margin-bottom: 20px; }
+  #login input { background: var(--gray); border-color: var(--gray2); color: var(--cream); }
+  #login input:focus { border-color: var(--gold); }
+  #loginerr { color: var(--gold); min-height: 1.5em; }
+
+  /* modal + toast */
+  .modal { position: fixed; inset: 0; background: rgba(24,24,24,.6); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .modal .box { background: var(--cream); border-radius: 18px; padding: 24px; width: min(560px, 100%); max-height: 90dvh; overflow: auto; display: grid; gap: 14px; }
+  .modal h3 { font-size: 26px; }
+  .modal textarea { width: 100%; min-height: 90px; }
+  .modal .row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--black); color: var(--cream); padding: 12px 20px; border-radius: 999px; font-weight: 700; z-index: 60; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .empty { padding: 40px 10px; text-align: center; color: var(--ink-soft); }
+  .empty b { display: block; font-family: var(--display); font-variation-settings: 'wdth' 125; font-size: 26px; color: var(--black); margin-bottom: 6px; }
+  .live { font-size: 12px; color: var(--mute); }
+</style>
+</head>
+<body>
+<section id="login">
+  <form id="loginform">
+    <div class="logo" aria-label="Deep Cuts"><span class="top">Deep<br>Cuts</span><span class="bot" aria-hidden="true">Deep<br>Cuts</span></div>
+    <h1 style="font-size:28px">Host dashboard</h1>
+    <label for="pw" class="sr">Admin password</label>
+    <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Sign in</button>
+    <div id="loginerr" role="alert"></div>
+  </form>
+</section>
+
+<div class="shell">
+  <header><div class="hin">
+    <div class="logo" aria-label="Deep Cuts"><span class="top">Deep<br>Cuts</span><span class="bot" aria-hidden="true">Deep<br>Cuts</span></div>
+    <span class="status" id="hstatus"><i></i><span>—</span></span>
+    <span class="sp"></span>
+    <label class="sr" for="surveypick">Survey version</label>
+    <select id="surveypick"></select>
+    <a class="btn sm" href="/host" target="_blank" rel="noopener">Host mode</a>
+    <button class="btn sm ghost" id="logout">Sign out</button>
+  </div></header>
+  <nav><div class="in" id="tabs">
+    <a href="#overview">Overview</a><a href="#responses">Responses</a><a href="#review">Review</a><a href="#results">Results</a><a href="#keys">Answer keys</a><a href="#settings">Survey settings</a>
+  </div></nav>
+  <main id="main">
+    <section class="view" id="v-overview"></section>
+    <section class="view" id="v-responses"></section>
+    <section class="view" id="v-review"></section>
+    <section class="view" id="v-results"></section>
+    <section class="view" id="v-keys"></section>
+    <section class="view" id="v-settings"></section>
+  </main>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const k = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+const fmtPct = p => p == null ? '—' : (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
+const when = iso => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+let S = null, view = 'overview', surveyId = null, dirty = false;
+const ui = { rvTab: 'pending', rvCat: '', rvQ: '', sel: new Set(), resCat: '', resCls: '', resQ: '', resSort: 'pop', keyCat: null, rsQ: '' };
+
+// ---------- network ----------
+async function api(path, opts = {}) {
+  const r = await fetch(path, { ...opts, headers: { 'content-type': 'application/json', 'x-deepcuts': '1', ...(opts.headers || {}) }, credentials: 'same-origin', cache: 'no-store' });
+  const d = await r.json().catch(() => ({ ok: false, error: 'Unexpected response' }));
+  if (r.status === 401 && d.code === 'auth') { document.body.classList.remove('authed'); throw new Error('auth'); }
+  if (!r.ok || !d.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+async function act(action, payload = {}, msg) {
+  try { await api('/api/admin/action', { method: 'POST', body: JSON.stringify({ action, surveyId, ...payload }) }); if (msg) toast(msg); await load(true); return true; }
+  catch (e) { if (e.message !== 'auth') toast(e.message); return false; }
+}
+async function load(force) {
+  try {
+    const d = await api('/api/admin/state' + (surveyId ? '?survey=' + encodeURIComponent(surveyId) : ''));
+    S = d; surveyId = d.surveyId;
+    document.body.classList.add('authed');
+    if (!force && busy()) { dirty = true; return; }
+    render();
+  } catch (e) { if (e.message !== 'auth') console.warn(e); }
+}
+const busy = () => { const a = document.activeElement; return !!document.querySelector('.modal') || (a && a.closest('#main') && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.value); };
+document.addEventListener('focusout', () => setTimeout(() => { if (dirty && !busy()) { dirty = false; render(); } }, 150));
+setInterval(() => { if (!document.hidden && document.body.classList.contains('authed')) load(); }, 10000);
+
+// ---------- helpers ----------
+function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2600); }
+function modal({ title, html = '', confirm = 'Confirm', danger = false, word = '', cancel = 'Cancel' }) {
+  return new Promise(res => {
+    const m = document.createElement('div'); m.className = 'modal';
+    m.innerHTML = `<div class="box" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${html}${word ? `<label>Type <b>${esc(word)}</b> to confirm<br><input type="text" class="wordin" autocomplete="off" style="width:100%;margin-top:6px"></label>` : ''}<div class="row"><button class="btn ghost sm" data-x>${esc(cancel)}</button><button class="btn sm ${danger ? 'danger' : 'dark'}" data-ok>${esc(confirm)}</button></div></div>`;
+    document.body.append(m);
+    const ok = m.querySelector('[data-ok]'), wi = m.querySelector('.wordin');
+    if (wi) { ok.disabled = true; wi.oninput = () => ok.disabled = wi.value.trim().toUpperCase() !== word; }
+    const close = v => { m.remove(); res(v); if (dirty) { dirty = false; render(); } };
+    m.querySelector('[data-x]').onclick = () => close(null);
+    m.onclick = e => { if (e.target === m) close(null); };
+    ok.onclick = () => { const vals = {}; m.querySelectorAll('[name]').forEach(i => vals[i.name] = i.type === 'checkbox' ? i.checked : i.value); close(vals); };
+    m.addEventListener('keydown', e => { if (e.key === 'Escape') close(null); });
+    (m.querySelector('input, textarea') || ok).focus();
+  });
+}
+const cats = () => S.survey.questions.map(q => S.keys.categories.find(c => c.id === q.catId)).filter(Boolean);
+const catOf = id => S.keys.categories.find(c => c.id === id);
+const ansName = (catId, id) => catOf(catId)?.answers.find(a => a.id === id)?.name || '(removed answer)';
+const surveyUrl = () => location.origin + '/';
+
+// ---------- routing ----------
+function route() {
+  view = (location.hash.slice(1) || 'overview'); if (!$('#v-' + view)) view = 'overview';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + view));
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + view));
+  if (S) render();
+}
+window.addEventListener('hashchange', route);
+
+function render() {
+  if (!S) return;
+  const s = S.survey;
+  const isCur = S.surveyId === S.current;
+  $('#hstatus').className = 'status ' + (s.status === 'open' ? 'open' : '');
+  $('#hstatus span').textContent = (s.status === 'open' ? 'Survey open' : s.status === 'archived' ? 'Archived' : 'Survey closed') + (s.frozen ? ' · Frozen' : '');
+  $('#surveypick').innerHTML = S.surveys.slice().reverse().map(x => `<option value="${esc(x.id)}" ${x.id === S.surveyId ? 'selected' : ''}>${esc(x.label)} (v${x.version})${x.id === S.current ? ' — current' : ' — ' + esc(x.status)}</option>`).join('');
+  const pend = S.review.filter(r => r.decision !== 'u').length;
+  document.querySelector('#tabs a[href="#review"]').innerHTML = 'Review' + (pend ? ` <span class="badge">${pend}</span>` : '');
+  ({ overview, responses, review, results, keys, settings })[view]();
+}
+
+// ---------- overview ----------
+function overview() {
+  const s = S.survey, n = S.counted, totalAns = cats().reduce((t, c) => t + c.answers.length, 0);
+  const last = S.responses.filter(r => !r.test).slice(-1)[0];
+  const pend = S.review.filter(r => r.decision !== 'u').length, unres = S.review.length - pend;
+  $('#v-overview').innerHTML = `
+    <div class="hero">
+      <div>
+        <div class="stat"><div class="k" style="color:var(--mute)">Completed surveys</div></div>
+        <div class="huge num">${n}<small> / 100</small></div>
+        <div class="meter"><i style="width:${Math.min(100, n)}%"></i></div>
+        <p style="margin:12px 0 0;color:var(--mute)">${n >= 100 ? 'Target reached. ' : `${100 - n} to go. `}${s.status === 'open' ? 'Results are provisional while the survey is open.' : 'The survey is not accepting responses.'}${S.responses.length - n ? ` ${S.responses.length - n} test submission(s) not counted.` : ''}</p>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div class="stat"><div class="k" style="color:var(--mute)">Public survey link</div></div>
+        <div class="linkrow"><span class="url">${esc(surveyUrl())}</span><button class="btn sm" data-copy="${esc(surveyUrl())}">Copy link</button></div>
+        <div class="linkrow"><span class="muted" style="color:var(--mute);font-size:14px">Test link (marked as test, never counted):</span><button class="btn sm ghost" data-copy="${esc(surveyUrl() + '?test=1')}">Copy test link</button></div>
+        ${S.surveyId === S.current ? `<button class="btn ${s.status === 'open' ? 'ghost' : ''}" data-status="${s.status === 'open' ? 'closed' : 'open'}">${s.status === 'open' ? 'Close the survey' : 'Open the survey'}</button>` : '<p style="margin:0;color:var(--mute)">You are viewing an archived survey.</p>'}
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card stat"><div class="k">Status</div><div class="v">${s.status === 'open' ? 'Open' : s.status === 'archived' ? 'Archived' : 'Closed'}</div><div class="muted">${s.frozen ? 'Results frozen ' + when(s.frozen) : 'Results update live'}</div></div>
+      <div class="card stat"><div class="k">Categories</div><div class="v num">${cats().length}</div><div class="muted">Survey version ${s.version}</div></div>
+      <div class="card stat"><div class="k">Possible correct answers</div><div class="v num">${totalAns}</div><div class="muted">Eligibility cutoff ${esc(S.keys.cutoff || '')}</div></div>
+      <div class="card stat"><div class="k">Answers needing review</div><div class="v num">${pend}</div><div class="muted">${unres ? unres + ' left unresolved · ' : ''}<a href="#review">Open review queue</a></div></div>
+      <div class="card stat"><div class="k">Most recent submission</div><div class="v" style="font-size:26px">${last ? esc(when(last.createdAt)) : '—'}</div><div class="muted">${last ? esc(last.pid) : 'No responses yet'}</div></div>
+      <div class="card stat"><div class="k">Deep cuts right now</div><div class="v num">${n ? S.results.reduce((t, c) => t + c.answers.filter(a => a.points === 10).length, 0) : '—'}</div><div class="muted">Correct answers nobody named</div></div>
+    </div>
+    <p class="live" style="margin-top:18px">Updates automatically every 10 seconds.</p>`;
+}
+
+// ---------- responses ----------
+function responses() {
+  const rs = S.responses.slice().reverse();
+  const q = k(ui.rsQ);
+  const shown = q ? rs.filter(r => k(r.pid).includes(q) || Object.values(r.answers).some(v => k(v).includes(q))) : rs;
+  const tests = S.responses.filter(r => r.test).length;
+  $('#v-responses').innerHTML = `
+    <h2>Responses</h2><p class="sub">Every completed survey with the raw text exactly as typed. Test submissions are never counted in results.</p>
+    <div class="toolbar">
+      <input type="search" id="rsq" placeholder="Search answers or IDs" value="${esc(ui.rsQ)}" style="flex:1 1 220px">
+      <a class="btn sm ghost" href="/api/admin/export?type=responses&survey=${esc(S.surveyId)}">Export CSV</a>
+      <button class="btn sm danger" id="deltests" ${tests ? '' : 'disabled'}>Delete ${tests} test submission${tests === 1 ? '' : 's'}</button>
+    </div>
+    ${shown.length ? shown.map(r => `
+      <details class="resp" data-id="${esc(r.id)}">
+        <summary><span class="pid">${esc(r.pid)}</span><span class="muted">${esc(when(r.createdAt))} ${r.test ? '<span class="tag u">TEST</span>' : ''} ${r.repeat ? '<span class="tag x" title="Same network and browser as another response">Possible repeat</span>' : ''}</span><span class="muted" style="font-size:13px">${Object.values(r.answers).filter(v => v && v.trim()).length}/${cats().length} answered</span></summary>
+        <div class="toolbar" style="margin:6px 4px 10px"><button class="btn sm ghost" data-test="${esc(r.id)}" data-v="${r.test ? 0 : 1}">${r.test ? 'Count this response' : 'Mark as test'}</button><button class="btn sm danger" data-del="${esc(r.id)}" data-pid="${esc(r.pid)}">Delete response</button></div>
+        <div class="body">${cats().map(c => `<div><b>${esc(c.label)}</b>${esc(r.answers[c.id] || '—')}</div>`).join('')}</div>
+      </details>`).join('') : `<div class="empty"><b>No responses yet</b>Share the survey link from the Overview tab.</div>`}`;
+}
+
+// ---------- review ----------
+function reviewRows() {
+  const pending = S.review.filter(r => r.decision !== 'u');
+  const unres = S.review.filter(r => r.decision === 'u');
+  const decided = S.audit.filter(r => r.source === 'decision');
+  const auto = S.audit.filter(r => r.source === 'auto');
+  return { pending, unres, decided, auto };
+}
+function review() {
+  const g = reviewRows();
+  let rows = g[ui.rvTab] || g.pending;
+  if (ui.rvCat) rows = rows.filter(r => r.catId === ui.rvCat);
+  if (ui.rvQ) { const q = k(ui.rvQ); rows = rows.filter(r => k(r.text).includes(q)); }
+  const withSugg = rows.filter(r => r.candidates.length === 1);
+  const tabs = [['pending', 'Needs review', g.pending.length], ['unres', 'Unresolved', g.unres.length], ['decided', 'Your decisions', g.decided.length], ['auto', 'Auto-matched', g.auto.length]];
+  $('#v-review').innerHTML = `
+    <h2>Review queue</h2><p class="sub">Only answers the matcher wasn't sure about land here. Each decision is remembered and applied to every future submission in that category, and results recalculate immediately.</p>
+    <div class="toolbar"><div class="seg">${tabs.map(([id, l, n]) => `<button data-rvtab="${id}" class="${ui.rvTab === id ? 'on' : ''}">${l} <span class="num">${n}</span></button>`).join('')}</div></div>
+    <div class="toolbar">
+      <select id="rvcat"><option value="">All categories</option>${cats().map(c => `<option value="${c.id}" ${ui.rvCat === c.id ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
+      <input type="search" id="rvq" placeholder="Search submitted answers" value="${esc(ui.rvQ)}" style="flex:1 1 200px">
+      ${ui.rvTab === 'pending' || ui.rvTab === 'unres' ? `<span class="sp"></span>
+      <button class="btn sm" id="bulkok" ${ui.sel.size ? '' : 'disabled'}>Approve suggestion for ${ui.sel.size || ''} selected</button>
+      <button class="btn sm ghost" id="bulkno" ${ui.sel.size ? '' : 'disabled'}>Mark selected incorrect</button>
+      <button class="btn sm ghost" id="selsugg">Select all with one suggestion (${withSugg.length})</button>` : ''}
+    </div>
+    <div id="rvlist">${rows.length ? rows.map(r => rvRow(r)).join('') : `<div class="empty"><b>${ui.rvTab === 'pending' ? 'All clear' : 'Nothing here'}</b>${ui.rvTab === 'pending' ? 'No answers need a decision right now.' : ''}</div>`}</div>`;
+}
+function rvRow(r) {
+  const id = r.catId + '|' + r.key;
+  const c = catOf(r.catId);
+  const pending = r.status === 'review';
+  const stateTag = r.status === 'match' ? `<span class="tag m">✓ ${esc(ansName(r.catId, r.answerId))}</span>` : r.status === 'incorrect' ? `<span class="tag x">✕ Incorrect</span>` : r.decision === 'u' ? '<span class="tag u">Unresolved</span>' : '';
+  const sugg = r.candidates.map(a => `<button class="chip" data-approve="${esc(a)}" title="Approve as this answer">${esc(ansName(r.catId, a))}</button>`).join('');
+  return `<div class="rv" data-k="${esc(id)}">
+    ${pending ? `<input type="checkbox" data-sel="${esc(id)}" ${ui.sel.has(id) ? 'checked' : ''} aria-label="Select">` : '<span></span>'}
+    <div><div class="cat">${esc(c?.label || r.catId)}</div><div class="txt">${esc(r.text)}</div>${r.variants.length > 1 ? `<div class="var">also typed: ${r.variants.slice(1).map(esc).join(' · ')}</div>` : ''}</div>
+    <div class="ppl num">${r.people}<small>${r.people === 1 ? 'person' : 'people'}</small></div>
+    <div class="sugg">${pending ? (sugg ? `<span class="conf">${r.confidence ? `Suggested${r.candidates.length > 1 ? ' (ambiguous)' : ''} · ${Math.round(r.confidence * 100)}% confidence` : 'Partial word match · low confidence'}</span>${sugg}` : '<span class="conf">No suggestion · unrecognized</span>') : `${stateTag} <span class="conf">${esc(r.reason)}${r.source === 'auto' && r.confidence < 1 ? ' · ' + Math.round(r.confidence * 100) + '%' : ''}</span>`}</div>
+    <div class="acts">
+      ${pending && r.candidates.length === 1 ? `<button class="icon ok" data-approve="${esc(r.candidates[0])}" title="Approve suggestion" aria-label="Approve suggestion">✓</button>` : ''}
+      ${r.status !== 'incorrect' ? `<button class="icon no" data-reject title="Mark incorrect" aria-label="Mark incorrect">✕</button>` : ''}
+      <div class="combo"><input type="text" placeholder="${pending ? 'Choose correct answer…' : 'Change to…'}" data-combo="${esc(r.catId)}" autocomplete="off" aria-label="Choose a correct answer"></div>
+      ${pending ? `<button class="btn sm ghost" data-newans>+ New answer</button>` : ''}
+      ${pending && r.decision !== 'u' ? `<button class="btn sm ghost" data-unres>Leave unresolved</button>` : ''}
+      ${r.source === 'decision' ? `<button class="btn sm ghost" data-undo>Undo</button>` : ''}
+    </div></div>`;
+}
+const rowData = el => { const [catId, ...rest] = el.closest('.rv').dataset.k.split('|'); return { catId, key: rest.join('|') }; };
+function findRow(catId, key) { return [...S.review, ...S.audit].find(r => r.catId === catId && r.key === key); }
+
+// combobox
+function searchAnswers(catId, q) {
+  const c = catOf(catId); if (!c) return [];
+  const qk = k(q); if (!qk) return c.answers.slice(0, 50).map(a => ({ a }));
+  const out = [];
+  for (const a of c.answers) {
+    const nk = k(a.name); let score = 99, via = '';
+    if (nk.startsWith(qk)) score = 0; else if (a.name.toLowerCase().split(/\W+/).some(w => k(w).startsWith(qk))) score = 1; else if (nk.includes(qk)) score = 2;
+    for (const al of [...(a.aliases || []), ...(a.misspellings || [])]) { const ak = k(al); if (ak.startsWith(qk) && score > 1) { score = 1.5; via = al; } else if (ak.includes(qk) && score > 2.5) { score = 2.5; via = al; } }
+    if (score < 99) out.push({ a, score, via });
+  }
+  return out.sort((x, y) => x.score - y.score || x.a.name.localeCompare(y.a.name)).slice(0, 12);
+}
+let comboHi = 0;
+function openMenu(input) {
+  const wrap = input.parentElement; let m = wrap.querySelector('.menu');
+  if (!m) { m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'listbox'); wrap.append(m); }
+  const list = searchAnswers(input.dataset.combo, input.value); comboHi = 0;
+  m.innerHTML = list.length ? list.map((x, i) => `<div role="option" data-pick="${esc(x.a.id)}" class="${i === 0 ? 'hi' : ''}">${esc(x.a.name)}${x.via ? `<small>${esc(x.via)}</small>` : ''}</div>`).join('') : '<div class="none">No matching answer in this category</div>';
+}
+function closeMenus() { document.querySelectorAll('.combo .menu').forEach(m => m.remove()); }
+document.addEventListener('input', e => { if (e.target.dataset.combo) openMenu(e.target); });
+document.addEventListener('focusin', e => { if (e.target.dataset.combo) openMenu(e.target); });
+document.addEventListener('keydown', e => {
+  const t = e.target; if (!t.dataset?.combo) return;
+  const items = [...t.parentElement.querySelectorAll('[data-pick]')];
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); comboHi = (comboHi + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(items.length, 1); items.forEach((x, i) => x.classList.toggle('hi', i === comboHi)); items[comboHi]?.scrollIntoView({ block: 'nearest' }); }
+  if (e.key === 'Enter' && items[comboHi]) { e.preventDefault(); pick(t, items[comboHi].dataset.pick); }
+  if (e.key === 'Escape') closeMenus();
+});
+document.addEventListener('mousedown', e => { const p = e.target.closest('[data-pick]'); if (p) { e.preventDefault(); pick(p.closest('.combo').querySelector('input'), p.dataset.pick); } else if (!e.target.closest('.combo')) closeMenus(); });
+function pick(input, answerId) {
+  closeMenus(); input.value = ''; input.blur();
+  if (input.dataset.target === 'host') return;
+  const { catId, key } = rowData(input);
+  act('decide', { catId, key, t: 'm', a: answerId }, 'Approved as ' + ansName(catId, answerId));
+}
+
+// ---------- results ----------
+function results() {
+  const n = S.counted, s = S.survey;
+  let list = S.results;
+  if (ui.resCat) list = list.filter(c => c.catId === ui.resCat);
+  const q = k(ui.resQ);
+  const sorter = { pop: (a, b) => b.count - a.count || a.name.localeCompare(b.name), pts: (a, b) => (b.points ?? 0) - (a.points ?? 0) || a.count - b.count || a.name.localeCompare(b.name), az: (a, b) => a.name.localeCompare(b.name) }[ui.resSort];
+  const classes = ['Very Common', 'Common', 'Uncommon', 'Rare', 'Very Rare', 'DEEP CUT'];
+  const body = list.map(c => {
+    let rows = c.answers.slice();
+    if (ui.resCls) rows = rows.filter(a => a.cls === ui.resCls);
+    if (q) rows = rows.filter(a => k(a.name).includes(q));
+    rows.sort(sorter);
+    if (!rows.length) return '';
+    const deep = c.answers.filter(a => a.points === 10).length;
+    return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} deep cut${deep === 1 ? '' : 's'}</small></h3><p class="muted" style="margin:0 0 10px">${esc(c.question || '')}</p>
+      <div class="scroll"><table><thead><tr><th>Answer</th><th class="r">Responses</th><th>Popularity</th><th class="r">Points</th><th>Classification</th></tr></thead><tbody>
+      ${rows.map(a => `<tr class="${a.points === 10 ? 'deep' : ''}"><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts ${a.points === 10 ? 'p10' : ''}">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  }).join('');
+  $('#v-results').innerHTML = `
+    <h2>Results</h2><p class="sub">Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer. Every correct answer is listed, including those nobody named.</p>
+    ${S.frozenAt ? `<div class="banner dark">Frozen ${esc(when(S.frozenAt))}. These scores stay fixed for gameplay. Unfreeze in Survey settings to see live numbers.</div>` : s.status === 'open' ? '<div class="banner">Provisional: the survey is still open, so these numbers will change.</div>' : ''}
+    ${!n ? '<div class="banner">No points yet. Points are assigned once at least one participant has completed the survey.</div>' : ''}
+    <div class="toolbar">
+      <select id="rescat"><option value="">All categories</option>${S.results.map(c => `<option value="${c.catId}" ${ui.resCat === c.catId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
+      <select id="rescls"><option value="">All classifications</option>${classes.map(x => `<option ${ui.resCls === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+      <div class="seg"><button data-sort="pop" class="${ui.resSort === 'pop' ? 'on' : ''}">Popularity</button><button data-sort="pts" class="${ui.resSort === 'pts' ? 'on' : ''}">Points</button><button data-sort="az" class="${ui.resSort === 'az' ? 'on' : ''}">A–Z</button></div>
+      <input type="search" id="resq" placeholder="Search answers" value="${esc(ui.resQ)}" style="flex:1 1 180px">
+      <button class="btn sm ${ui.resCls === 'DEEP CUT' ? 'dark' : 'ghost'}" id="deeponly">Deep cuts only</button>
+    </div>
+    <div class="toolbar">
+      <a class="btn sm" href="/api/admin/export?type=results&survey=${esc(S.surveyId)}">Export results CSV</a>
+      <a class="btn sm" href="/api/admin/export?type=gamekey&survey=${esc(S.surveyId)}">Export game answer key</a>
+      ${S.surveyId === S.current && !S.frozenAt ? '<button class="btn sm dark" id="freeze">Freeze final results</button>' : ''}
+    </div>
+    ${body || '<div class="empty"><b>No matches</b>Try clearing the filters.</div>'}`;
+}
+
+// ---------- answer keys ----------
+function keys() {
+  const list = cats();
+  if (!ui.keyCat || !list.some(c => c.id === ui.keyCat)) ui.keyCat = list[0]?.id;
+  const c = catOf(ui.keyCat);
+  $('#v-keys').innerHTML = `
+    <h2>Answer keys</h2><p class="sub">The master list of correct answers. Alternate names and misspellings help the matcher. Changes recalculate results right away. Answer IDs are permanent.</p>
+    <div class="pills">${list.map(x => `<button data-kcat="${x.id}" class="${x.id === ui.keyCat ? 'on' : ''}">${esc(x.label)} <span class="num">${x.answers.length}</span></button>`).join('')}</div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="font-size:24px">${esc(c.label)} · <span class="num">${c.answers.length}</span> possible answers</h3>
+      <p class="muted" style="margin:4px 0 14px">${esc(c.question)}</p>
+      <form id="addans" class="toolbar" style="margin:0"><input type="text" name="name" placeholder="New correct answer" required style="flex:1 1 220px"><input type="text" name="aliases" placeholder="Alternate names, separated by |" style="flex:2 1 260px"><button class="btn sm" type="submit">Add answer</button></form>
+    </div>
+    <div>${c.answers.map(a => `<div class="krow"><div><div class="nm">${esc(a.name)} <span class="id">${esc(a.id)}</span></div><div class="al">${(a.aliases || []).map(x => `<span class="chip">${esc(x)}</span>`).join('')}${(a.misspellings || []).map(x => `<span class="chip ms" title="Misspelling">${esc(x)}</span>`).join('')}</div></div>
+      <div class="toolbar" style="margin:0"><button class="btn sm ghost" data-edit="${esc(a.id)}">Edit</button><button class="btn sm ghost" data-remove="${esc(a.id)}">Remove</button></div></div>`).join('')}</div>
+    <div class="grid" style="margin-top:24px">
+      <div class="card"><h3 style="font-size:20px">Ambiguous terms</h3><p class="muted" style="margin:4px 0 10px">Always sent to review instead of being auto-assigned.</p>${(c.ambiguous || []).map(x => `<div style="margin:4px 0"><b>${esc(x.term)}</b> <span class="muted">→ ${x.ids.map(i => esc(ansName(c.id, i))).join(' / ')}</span></div>`).join('') || '<span class="muted">None</span>'}</div>
+      <div class="card"><h3 style="font-size:20px">Known incorrect answers</h3><p class="muted" style="margin:4px 0 10px">Automatically marked incorrect. One per line.</p><textarea id="incterms" style="width:100%;min-height:140px">${esc((c.incorrect || []).join('\n'))}</textarea><button class="btn sm" id="saveinc" style="margin-top:10px">Save incorrect list</button></div>
+    </div>`;
+}
+
+// ---------- settings ----------
+function settings() {
+  const s = S.survey, cur = S.surveyId === S.current;
+  $('#v-settings').innerHTML = `
+    <h2>Survey settings</h2><p class="sub">Open, close, freeze, reset or version the survey. Destructive actions ask for confirmation. The master answer keys are never touched by these controls.</p>
+    ${!cur ? '<div class="banner">You are viewing an archived survey. Switch to the current survey in the header to change settings.</div>' : ''}
+    <div class="set">
+      <div class="card"><h3>Status: ${s.status === 'open' ? 'Open' : 'Closed'}</h3><p>${s.status === 'open' ? 'People with the link can take the survey.' : 'The public link shows a closed message.'}</p>${cur ? `<button class="btn" data-status="${s.status === 'open' ? 'closed' : 'open'}">${s.status === 'open' ? 'Close survey' : 'Open survey'}</button>` : ''}</div>
+      <div class="card"><h3>${s.frozen ? 'Results frozen' : 'Freeze final results'}</h3><p>${s.frozen ? 'Scores were locked ' + esc(when(s.frozen)) + '. Review decisions made now won’t change game scores until you unfreeze.' : 'Locks every score for gameplay and closes the survey.'}</p>${cur ? (s.frozen ? '<button class="btn ghost" id="unfreeze">Unfreeze</button>' : '<button class="btn dark" id="freeze">Freeze results</button>') : ''}</div>
+      <div class="card"><h3>Back up everything</h3><p>Downloads every survey, response, answer key and review decision as one JSON file.</p><a class="btn ghost" href="/api/admin/export?type=backup">Download backup</a></div>
+      <div class="card"><h3>Reset responses</h3><p>Deletes every response to the current survey. Answer keys are kept. You choose whether to keep your review decisions.</p>${cur ? '<button class="btn danger" id="reset">Reset responses…</button>' : ''}</div>
+      <div class="card"><h3>Start a new survey</h3><p>Archives this survey with its responses and results (still viewable from the header) and starts a fresh one with the same questions.</p>${cur ? '<button class="btn ghost" id="newsurvey">Start new survey…</button>' : ''}</div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3 style="font-size:22px">Questions</h3>
+      <p class="muted" style="margin:4px 0 0">Scoring uses permanent category IDs, never the wording. Fix a typo as a minor edit. A substantive change starts a new survey version so incompatible responses are never mixed.</p>
+      <div class="qedit">${s.questions.map((q, i) => `<div><label for="q_${esc(q.catId)}">${i + 1}. ${esc(catOf(q.catId)?.label || q.catId)} <span class="id" style="font-family:ui-monospace,monospace">${esc(q.catId)}</span></label><input type="text" id="q_${esc(q.catId)}" data-q="${esc(q.catId)}" value="${esc(q.text)}" ${cur ? '' : 'disabled'}>${q.note || q.catId === 'chickfila' ? `<input type="text" data-qn="${esc(q.catId)}" value="${esc(q.note)}" placeholder="Note shown beneath the question" style="margin-top:6px" ${cur ? '' : 'disabled'}>` : ''}</div>`).join('')}</div>
+      ${cur ? '<div class="toolbar"><button class="btn sm" id="qminor">Save as minor edit</button><button class="btn sm ghost" id="qnew">Save as new survey version…</button></div>' : ''}
+    </div>`;
+}
+
+// ---------- events ----------
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  const d = t.dataset;
+  if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Link copied'); } catch { toast(d.copy); } return; }
+  if (d.status) { const open = d.status === 'open'; const ok = await modal({ title: open ? 'Open the survey?' : 'Close the survey?', html: `<p>${open ? 'People with the link will be able to submit responses.' : 'New submissions will be refused. Anyone mid-survey will see a closed message when they submit.'}</p>`, confirm: open ? 'Open survey' : 'Close survey' }); if (ok) act('setStatus', { status: d.status }, open ? 'Survey opened' : 'Survey closed'); return; }
+  if (d.rvtab) { ui.rvTab = d.rvtab; ui.sel.clear(); return review(); }
+  if (d.sort) { ui.resSort = d.sort; return results(); }
+  if (d.kcat) { ui.keyCat = d.kcat; return keys(); }
+  if (t.id === 'deeponly') { ui.resCls = ui.resCls === 'DEEP CUT' ? '' : 'DEEP CUT'; return results(); }
+  if (t.id === 'logout') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); location.reload(); return; }
+  if (d.approve) { const r = rowData(t); return act('decide', { ...r, t: 'm', a: d.approve }, 'Approved as ' + ansName(r.catId, d.approve)); }
+  if ('reject' in d) { const r = rowData(t); return act('decide', { ...r, t: 'x' }, 'Marked incorrect'); }
+  if ('unres' in d) { const r = rowData(t); return act('decide', { ...r, t: 'u' }, 'Left unresolved'); }
+  if ('undo' in d) { const r = rowData(t); return act('decide', { ...r, t: 'clear' }, 'Decision undone'); }
+  if ('newans' in d) {
+    const r = rowData(t); const row = findRow(r.catId, r.key);
+    const v = await modal({ title: 'Add a new correct answer', html: `<p>Adds this to the <b>${esc(catOf(r.catId).label)}</b> master answer key and counts “${esc(row.text)}” as that answer.</p><label>Official answer<br><input type="text" name="name" value="${esc(row.text)}" style="width:100%"></label><label>Alternate names (one per line)<br><textarea name="aliases"></textarea></label>`, confirm: 'Add to answer key' });
+    if (v && v.name.trim()) act('addAnswer', { catId: r.catId, name: v.name.trim(), aliases: v.aliases, fromKey: r.key }, 'Added to the answer key');
+    return;
+  }
+  if (t.id === 'selsugg') { const g = reviewRows()[ui.rvTab]; g.filter(r => r.candidates.length === 1 && (!ui.rvCat || r.catId === ui.rvCat)).forEach(r => ui.sel.add(r.catId + '|' + r.key)); return review(); }
+  if (t.id === 'bulkok' || t.id === 'bulkno') {
+    const items = [...ui.sel].map(id => { const [catId, ...rest] = id.split('|'); const key = rest.join('|'); const r = findRow(catId, key); return { catId, key, r }; }).filter(x => x.r);
+    const payload = t.id === 'bulkok' ? items.filter(x => x.r.candidates.length === 1).map(x => ({ catId: x.catId, key: x.key, t: 'm', a: x.r.candidates[0] })) : items.map(x => ({ catId: x.catId, key: x.key, t: 'x' }));
+    const skipped = items.length - payload.length;
+    const ok = await modal({ title: t.id === 'bulkok' ? `Approve ${payload.length} suggestion${payload.length === 1 ? '' : 's'}?` : `Mark ${payload.length} answer${payload.length === 1 ? '' : 's'} incorrect?`, html: `<p>${payload.slice(0, 12).map(p => esc(findRow(p.catId, p.key).text) + (p.a ? ' → <b>' + esc(ansName(p.catId, p.a)) + '</b>' : '')).join('<br>')}${payload.length > 12 ? '<br>…' : ''}</p>${skipped ? `<p class="muted">${skipped} selected answer(s) have more than one suggestion and were skipped.</p>` : ''}`, confirm: 'Apply' });
+    if (ok && payload.length) { ui.sel.clear(); act('decideMany', { items: payload }, 'Applied ' + payload.length + ' decisions'); }
+    return;
+  }
+  if (d.del) { const ok = await modal({ title: `Delete response ${d.pid}?`, html: '<p>This permanently removes the response and recalculates results. Answer keys are not affected.</p>', confirm: 'Delete response', danger: true }); if (ok) act('deleteResponse', { id: d.del }, 'Response deleted'); return; }
+  if (d.test) return act('markTest', { id: d.test, test: d.v === '1' }, d.v === '1' ? 'Marked as test' : 'Now counted');
+  if (t.id === 'deltests') { const n = S.responses.filter(r => r.test).length; const ok = await modal({ title: `Delete ${n} test submission${n === 1 ? '' : 's'}?`, html: '<p>Removes every response marked as a test. Real responses and the answer keys are untouched.</p>', confirm: 'Delete tests', danger: true }); if (ok) act('deleteTests', {}, 'Test submissions deleted'); return; }
+  if (d.edit) {
+    const c = catOf(ui.keyCat), a = c.answers.find(x => x.id === d.edit);
+    const v = await modal({ title: 'Edit answer', html: `<p class="muted">ID ${esc(a.id)} stays the same.</p><label>Official answer<br><input type="text" name="name" value="${esc(a.name)}" style="width:100%"></label><label>Alternate names &amp; abbreviations (one per line)<br><textarea name="aliases">${esc((a.aliases || []).join('\n'))}</textarea></label><label>Common misspellings (one per line)<br><textarea name="misspellings">${esc((a.misspellings || []).join('\n'))}</textarea></label>`, confirm: 'Save' });
+    if (v) act('editAnswer', { catId: c.id, id: a.id, name: v.name, aliases: v.aliases, misspellings: v.misspellings }, 'Answer saved');
+    return;
+  }
+  if (d.remove) { const c = catOf(ui.keyCat), a = c.answers.find(x => x.id === d.remove); const ok = await modal({ title: `Remove “${a.name}”?`, html: '<p>It will no longer count as a correct answer. Responses that named it will go back to the review queue.</p>', confirm: 'Remove answer', danger: true }); if (ok) act('removeAnswer', { catId: c.id, id: a.id }, 'Answer removed'); return; }
+  if (t.id === 'saveinc') return act('setIncorrectTerms', { catId: ui.keyCat, terms: $('#incterms').value }, 'Incorrect list saved');
+  if (t.id === 'freeze') { const ok = await modal({ title: 'Freeze the final results?', html: '<p>Scores lock exactly as they are now so nothing changes during gameplay. The survey will also close.</p>', confirm: 'Freeze results' }); if (ok) act('freeze', {}, 'Results frozen'); return; }
+  if (t.id === 'unfreeze') { const ok = await modal({ title: 'Unfreeze results?', html: '<p>Results will go back to updating live.</p>', confirm: 'Unfreeze' }); if (ok) act('unfreeze', {}, 'Results unfrozen'); return; }
+  if (t.id === 'reset') { const v = await modal({ title: 'Reset all responses?', html: `<p>Permanently deletes all ${S.responses.length} responses to this survey. Answer keys are kept.</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="keep" checked> Keep my review decisions (approved spellings and rejections)</label><p class="muted">Tip: download a backup first from this page.</p>`, confirm: 'Delete all responses', danger: true, word: 'RESET' }); if (v) act('reset', { confirm: 'RESET', keepDecisions: v.keep }, 'Responses reset'); return; }
+  if (t.id === 'newsurvey') { const v = await modal({ title: 'Start a new survey?', html: `<p>The current survey and its ${S.responses.length} responses are archived (still viewable). A new survey starts closed, so you can open it when ready.</p><label>Name<br><input type="text" name="label" placeholder="Survey ${S.surveys.length + 1}" style="width:100%"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="keep" checked> Keep my review decisions</label>`, confirm: 'Archive and start new', word: 'NEW' }); if (v) act('newSurvey', { confirm: 'NEW', label: v.label, keepDecisions: v.keep }, 'New survey created'); return; }
+  if (t.id === 'qminor' || t.id === 'qnew') {
+    const qs = S.survey.questions.map(q => ({ catId: q.catId, text: document.querySelector(`[data-q="${q.catId}"]`).value, note: document.querySelector(`[data-qn="${q.catId}"]`)?.value ?? q.note }));
+    if (t.id === 'qminor') return act('editQuestions', { mode: 'minor', questions: qs }, 'Questions saved');
+    const v = await modal({ title: 'Create a new survey version?', html: `<p>The current version is archived with its ${S.responses.length} responses. The new version starts closed with no responses.</p><label>Name<br><input type="text" name="label" placeholder="Survey ${S.surveys.length + 1}" style="width:100%"></label>`, confirm: 'Create new version', word: 'NEW' });
+    if (v) act('editQuestions', { mode: 'new', confirm: 'NEW', label: v.label, questions: qs }, 'New version created');
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.sel) { t.checked ? ui.sel.add(t.dataset.sel) : ui.sel.delete(t.dataset.sel); const b = $('#bulkok'); if (b) { b.disabled = $('#bulkno').disabled = !ui.sel.size; b.textContent = `Approve suggestion for ${ui.sel.size || ''} selected`; } }
+  if (t.id === 'rvcat') { ui.rvCat = t.value; review(); }
+  if (t.id === 'rescat') { ui.resCat = t.value; results(); }
+  if (t.id === 'rescls') { ui.resCls = t.value; results(); }
+  if (t.id === 'surveypick') { surveyId = t.value; ui.sel.clear(); load(true); }
+});
+let deb; document.addEventListener('input', e => {
+  const t = e.target, map = { rvq: ['rvQ', review], resq: ['resQ', results], rsq: ['rsQ', responses] }[t.id];
+  if (!map) return; ui[map[0]] = t.value; clearTimeout(deb);
+  deb = setTimeout(() => { const pos = t.selectionStart; map[1](); const n = document.getElementById(t.id); n.focus(); try { n.setSelectionRange(pos, pos); } catch {} }, 180);
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id === 'loginform') {
+    e.preventDefault(); $('#loginerr').textContent = '';
+    try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: $('#pw').value }) }); $('#pw').value = ''; route(); await load(true); }
+    catch (err) { $('#loginerr').textContent = err.message; }
+  }
+  if (e.target.id === 'addans') { e.preventDefault(); const f = new FormData(e.target); act('addAnswer', { catId: ui.keyCat, name: f.get('name'), aliases: String(f.get('aliases') || '').split('|') }, 'Answer added'); }
+});
+
+route();
+load(true);
+}
+</script>
+</body>
+</html>

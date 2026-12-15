@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEEP CUTS</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/dc.css">
+<style>
+  html, body { height: 100%; }
+  body { background: var(--black); color: var(--cream); overflow: hidden; cursor: none; }
+  .scene { position: fixed; inset: 0; display: none; padding: 6vh 6vw 14vh; flex-direction: column; justify-content: center; }
+  .scene.on { display: flex; animation: in .5s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes in { from { opacity: 0; transform: scale(.985); } }
+  #idle { align-items: center; }
+  #idle .logo { font-size: 24vh; }
+  #idle .logo .bot { animation: slip 1.4s cubic-bezier(.2,.9,.2,1) .2s both; }
+  .label { font-family: var(--display); font-weight: 800; font-variation-settings: 'wdth' 115; color: var(--gold); font-size: 3.4vh; margin-bottom: 2.4vh; }
+  #qtext { font-size: clamp(40px, 8.6vh, 120px); max-width: 22ch; text-wrap: balance; }
+  .clock { position: absolute; right: 6vw; top: 6vh; font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 22vh; line-height: .8; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .clock.done { color: var(--cream); font-size: 12vh; }
+  .drain { position: absolute; left: 0; right: 0; bottom: 0; height: 2.4vh; background: var(--gray); }
+  .drain i { display: block; height: 100%; background: var(--gold); transform-origin: left; }
+  #rname { font-size: clamp(48px, 13vh, 190px); line-height: .95; max-width: 16ch; text-wrap: balance; }
+  .rrow { display: flex; align-items: center; gap: 4vw; margin-top: 6vh; flex-wrap: wrap; }
+  .pop { flex: 1 1 40vw; }
+  .pop .k { font-size: 2.6vh; color: var(--mute); font-weight: 700; margin-bottom: 1.2vh; }
+  .pop .track { height: 5vh; background: var(--gray); border-radius: 99px; overflow: hidden; }
+  .pop .track i { display: block; height: 100%; width: 0; background: var(--cream); border-radius: 99px; transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .pop .v { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 9vh; margin-top: 1vh; font-variant-numeric: tabular-nums; }
+  .ptsbig { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; text-align: center; transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+  .ptsbig.on { transform: scale(1); }
+  .ptsbig b { display: grid; place-items: center; width: 26vh; height: 26vh; border-radius: 50%; background: var(--gold); color: var(--black); font-size: 15vh; line-height: 1; }
+  .ptsbig span { display: block; font-size: 3vh; margin-top: 1.4vh; }
+  .cls { font-size: 3.4vh; font-weight: 700; color: var(--mute); margin-top: 1vh; }
+
+  /* deep cut */
+  #deep { background: var(--gold); color: var(--black); align-items: center; text-align: center; overflow: hidden; }
+  #deep .slash { position: absolute; left: -10%; right: -10%; top: 44%; height: 1.2vh; background: var(--black); transform: rotate(-6deg) scaleX(0); transform-origin: left; }
+  #deep.on .slash { animation: slash .45s .15s cubic-bezier(.7,0,.2,1) forwards; }
+  @keyframes slash { to { transform: rotate(-6deg) scaleX(1); } }
+  #deep .word { position: relative; font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 22vh; line-height: .84; text-transform: uppercase; letter-spacing: -.02em; }
+  #deep .word span { display: block; }
+  #deep .word .a { clip-path: polygon(-5% -5%, 105% -5%, 105% 49%, -5% 61%); }
+  #deep .word .b { position: absolute; inset: 0; clip-path: polygon(-5% 61%, 105% 49%, 105% 105%, -5% 105%); }
+  #deep.on .word .a { animation: up .7s .55s cubic-bezier(.2,.9,.2,1) both; }
+  #deep.on .word .b { animation: down .7s .55s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes up { to { transform: translate(-.04em, -.03em); } }
+  @keyframes down { to { transform: translate(.06em, .04em); } }
+  #deep .name { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 110; font-size: 7vh; margin-top: 6vh; opacity: 0; animation: fade .5s 1.3s forwards; }
+  #deep .ten { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 5vh; margin-top: 2vh; opacity: 0; animation: fade .5s 1.6s forwards; }
+  #deep .flash { position: absolute; inset: 0; background: var(--cream); animation: flash .6s forwards; }
+  @keyframes flash { to { opacity: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  .shard { position: absolute; width: 2vh; height: 8vh; background: var(--black); opacity: 0; }
+  #deep.on .shard { animation: shard 1.4s .5s cubic-bezier(.2,.8,.2,1) forwards; }
+  @keyframes shard { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+
+  /* incorrect */
+  #wrong { background: var(--gray); }
+  #wrong .said { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: clamp(40px, 11vh, 160px); color: var(--mute); position: relative; display: inline-block; max-width: 18ch; }
+  #wrong .said::after { content: ''; position: absolute; left: -2%; right: -2%; top: 52%; height: 1.4vh; background: var(--red); transform: scaleX(0); transform-origin: left; animation: strike .5s .35s forwards; }
+  @keyframes strike { to { transform: scaleX(1); } }
+  #wrong h2 { font-size: 7vh; margin-top: 4vh; }
+  #wrong p { font-size: 3.6vh; color: var(--mute); margin: 1vh 0 0; }
+
+  /* board */
+  #board { justify-content: flex-start; }
+  #board h2 { font-size: 6vh; margin-bottom: 3vh; }
+  .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34vh, 1fr)); gap: 1.2vh 2vw; align-content: start; }
+  .bgrid div { display: flex; justify-content: space-between; gap: 1vw; align-items: center; border-bottom: 2px solid var(--gray2); padding: .8vh 0; font-size: 2.6vh; font-weight: 700; opacity: 0; animation: fade .3s forwards; }
+  .bgrid div b { font-family: var(--display); font-weight: 900; min-width: 2.4em; text-align: center; border-radius: 99px; background: var(--gray); padding: .1em .4em; }
+  .bgrid div.d b { background: var(--gold); color: var(--black); }
+  .bgrid div em { font-style: normal; color: var(--mute); font-weight: 600; margin-left: auto; padding-right: .6vw; }
+
+  /* scores */
+  .scores { position: fixed; left: 0; right: 0; bottom: 0; display: none; gap: 0; background: var(--black); border-top: 2px solid var(--gray2); z-index: 5; }
+  .scores.on { display: flex; }
+  .scores div { flex: 1; padding: 1.6vh 2vw; display: flex; justify-content: space-between; align-items: baseline; border-right: 2px solid var(--gray2); font-weight: 800; font-size: 2.8vh; }
+  .scores div b { font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 5vh; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .scores div.lead b { color: var(--cream); }
+  .hintfs { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); font-size: 14px; color: var(--mute); background: var(--gray); padding: 8px 14px; border-radius: 99px; cursor: pointer; z-index: 9; }
+</style>
+</head>
+<body>
+<div class="hintfs" id="fs">Click anywhere for full screen · Controlled from the host window</div>
+<section class="scene on" id="idle"><div class="logo" aria-label="Deep Cuts"><span class="top">Deep<br>Cuts</span><span class="bot" aria-hidden="true">Deep<br>Cuts</span></div></section>
+<section class="scene" id="question"><div class="label" id="qlabel"></div><h1 id="qtext"></h1><div class="clock" id="clock"></div><div class="drain" id="drain" hidden><i id="drainfill"></i></div></section>
+<section class="scene" id="reveal"><div class="label" id="rlabel"></div><h1 id="rname"></h1>
+  <div class="rrow"><div class="pop"><div class="k" id="rk">Survey said</div><div class="track"><i id="rbar"></i></div><div class="v" id="rpct">0%</div><div class="cls" id="rcls"></div></div>
+  <div class="ptsbig" id="rpts"><b id="rptsn">0</b><span>points</span></div></div></section>
+<section class="scene" id="deep"><div class="flash"></div><div class="slash"></div><div id="shards"></div><div class="word"><span class="a">Deep<br>Cut</span><span class="b" aria-hidden="true">Deep<br>Cut</span></div><div class="name" id="dname"></div><div class="ten">Nobody said it · 10 points</div></section>
+<section class="scene" id="wrong"><div class="label">Not on the list</div><div><span class="said" id="wsaid"></span></div><h2>Incorrect</h2><p>0 points</p></section>
+<section class="scene" id="board"><div class="label" id="blabel"></div><h2>The full answer board</h2><div class="bgrid" id="bgrid"></div></section>
+<div class="scores" id="scores"></div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const scenes = ['idle', 'question', 'reveal', 'deep', 'wrong', 'board'];
+let tick, countAnim;
+function show(id) { scenes.forEach(s => $(s).classList.toggle('on', s === id)); }
+function fmt(p) { return p == null ? '—' : (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%'; }
+function handle(m) {
+  if (!m || !m.type || m.type === 'hello') return;
+  if (m.type === 'scores') return scores(m);
+  clearInterval(tick); cancelAnimationFrame(countAnim);
+  if (m.type === 'idle') show('idle');
+  if (m.type === 'question' || m.type === 'timer') {
+    $('qlabel').textContent = m.label || ''; $('qtext').textContent = m.text || '';
+    $('clock').textContent = ''; $('clock').className = 'clock'; $('drain').hidden = true;
+    show('question');
+    if (m.type === 'timer') {
+      $('drain').hidden = false;
+      const end = Date.now() + (m.ms || 10000) - (Date.now() - (m.sent || Date.now()));
+      const step = () => { const left = Math.max(0, end - Date.now()); $('clock').textContent = left ? Math.ceil(left / 1000) : 'TIME!'; $('clock').classList.toggle('done', !left); $('drainfill').style.transform = `scaleX(${left / (m.ms || 10000)})`; if (!left) clearInterval(tick); };
+      tick = setInterval(step, 50); step();
+    }
+  }
+  if (m.type === 'reveal') {
+    if (m.points === 10) {
+      $('dname').textContent = m.name;
+      const sh = $('shards'); sh.innerHTML = '';
+      for (let i = 0; i < 18; i++) { const s = document.createElement('i'); s.className = 'shard'; s.style.left = (45 + Math.random() * 10) + '%'; s.style.top = '50%'; s.style.setProperty('--x', (Math.random() * 120 - 60) + 'vw'); s.style.setProperty('--y', (Math.random() * 100 - 50) + 'vh'); s.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); sh.append(s); }
+      const d = $('deep'); d.classList.remove('on'); void d.offsetWidth; show('deep');
+      return;
+    }
+    $('rlabel').textContent = m.label || ''; $('rname').textContent = m.name;
+    $('rbar').style.transition = 'none'; $('rbar').style.width = '0'; $('rpts').classList.remove('on'); $('rcls').textContent = '';
+    $('rk').textContent = `Survey said · ${m.count} of ${m.total} people`;
+    show('reveal');
+    requestAnimationFrame(() => requestAnimationFrame(() => { $('rbar').style.transition = ''; $('rbar').style.width = (m.pct || 0) + '%'; }));
+    const t0 = performance.now();
+    const run = t => { const f = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - f, 3); $('rpct').textContent = fmt((m.pct || 0) * e); if (f < 1) countAnim = requestAnimationFrame(run); else { $('rptsn').textContent = m.points; $('rpts').classList.add('on'); $('rcls').textContent = m.cls; } };
+    countAnim = requestAnimationFrame(run);
+  }
+  if (m.type === 'wrong') { $('wsaid').textContent = m.text || '???'; const w = $('wrong'); w.classList.remove('on'); void w.offsetWidth; show('wrong'); }
+  if (m.type === 'board') {
+    $('blabel').textContent = m.label || '';
+    $('bgrid').innerHTML = '';
+    m.answers.forEach((a, i) => { const d = document.createElement('div'); if (a.points === 10) d.className = 'd'; d.style.animationDelay = (i * 25) + 'ms'; const n = document.createElement('span'); n.textContent = a.name; const p = document.createElement('em'); p.textContent = fmt(a.pct); const b = document.createElement('b'); b.textContent = a.points ?? '—'; d.append(n, p, b); $('bgrid').append(d); });
+    show('board');
+  }
+}
+function scores(m) {
+  {
+    const el = $('scores'); el.innerHTML = ''; el.classList.toggle('on', !!(m.show && m.teams && m.teams.length));
+    const top = Math.max(...(m.teams || []).map(t => t.score));
+    for (const t of m.teams || []) { const d = document.createElement('div'); if (t.score === top && top > 0) d.className = 'lead'; const n = document.createElement('span'); n.textContent = t.name; const s = document.createElement('b'); s.textContent = t.score; d.append(n, s); el.append(d); }
+  }
+}
+const ch = 'BroadcastChannel' in window ? new BroadcastChannel('deepcuts-stage') : null;
+if (ch) { ch.onmessage = e => handle(e.data); ch.postMessage({ type: 'hello' }); }
+window.addEventListener('storage', e => { if (e.key === 'dc_stage' && e.newValue) { try { const m = JSON.parse(e.newValue); handle(m.msg); } catch {} } });
+document.addEventListener('click', () => { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {}); $('fs').hidden = true; });
+setTimeout(() => $('fs').hidden = true, 8000);
+}
+</script>
+</body>
+</html>
