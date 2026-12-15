@@ -1,9 +1,9 @@
 import { handle } from '../../lib/api.mjs';
 import { blobStore } from '../../lib/store.mjs';
 
-let storeP;
 export default async (request, context) => {
-  storeP = storeP || blobStore();
+  // A fresh store each request: Netlify's Blobs access token belongs to this request and expires.
+  const store = await blobStore();
   const url = new URL(request.url);
   let body = null;
   if (request.method === 'POST') {
@@ -14,7 +14,7 @@ export default async (request, context) => {
   const headers = Object.fromEntries(request.headers);
   const res = await handle(
     { method: request.method, path: url.pathname, query: Object.fromEntries(url.searchParams), body, headers, ip: context.ip },
-    { store: await storeP, env: { ADMIN_PASSWORD: Netlify.env.get('ADMIN_PASSWORD'), SESSION_SECRET: Netlify.env.get('SESSION_SECRET') }, secure: true },
+    { store, env: { ADMIN_PASSWORD: Netlify.env.get('ADMIN_PASSWORD'), SESSION_SECRET: Netlify.env.get('SESSION_SECRET') }, secure: true },
   );
   return new Response(res.body, { status: res.status, headers: res.headers });
 };
