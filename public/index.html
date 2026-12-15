@@ -286,9 +286,11 @@
       await new Promise(r => setTimeout(r, 1200 * (attempt + 1)));
     }
     sending = false;
-    $('sendmsg').hidden = true; $('errtext').textContent = lastErr + ' Check your connection, then try again.'; $('senderr').hidden = false;
+    $('sendmsg').hidden = true; $('errtext').textContent = lastErr + ' We\u2019ll keep trying every few seconds, or tap Try again.'; $('senderr').hidden = false;
+    clearTimeout(autoRetry); autoRetry = setTimeout(() => { if (st && st.phase === 'sending') send(); }, 12000);
   }
-  $('retry').onclick = () => send();
+  let autoRetry;
+  $('retry').onclick = () => { clearTimeout(autoRetry); send(); };
   window.addEventListener('beforeunload', e => { if (st && (st.phase === 'q' || sending)) { e.preventDefault(); e.returnValue = ''; } });
 
   boot();
