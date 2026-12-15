@@ -71,9 +71,9 @@ expect('holidays', 'Christmas', 'Christmas'); expect('holidays', 'Christmas Eve'
 expect('chickfila', 'Chicken Sandwich', 'Chick-fil-A Chicken Sandwich'); expect('chickfila', 'Spicy Chicken Sandwich', 'Spicy Chicken Sandwich');
 expect('chickfila', 'Grilled Chicken Sandwich', 'Grilled Chicken Sandwich'); expect('chickfila', 'Chicken Nuggets', 'Chick-fil-A Nuggets');
 expect('chickfila', 'Grilled Nuggets', 'Grilled Nuggets'); expect('chickfila', 'Waffle Fries', 'Waffle Potato Fries'); expect('chickfila', 'Cookies & Cream Milkshake', 'Milkshake');
-expect('chickfila', 'Frosted Lemonade', 'Frosted Lemonade'); expect('chickfila', 'Chicken Biscuit', 'Chick-fil-A Chicken Biscuit'); expect('chickfila', 'Chick-n-Minis', 'Chick-n-Minis');
+expect('chickfila', 'Frosted Lemonade', 'Frosted Lemonade'); expect('chickfila', 'Chicken Biscuit', 'incorrect'); expect('chickfila', 'Chick-n-Minis', 'incorrect'); expect('chickfila', 'Hashbrowns', 'incorrect'); expect('chickfila', 'Chick fil a sandwich', 'Chick-fil-A Chicken Sandwich');
 expect('chickfila', 'chick fil a sauce', 'incorrect'); expect('chickfila', 'Polynesian sauce', 'incorrect'); expect('chickfila', 'Chiken Sandwhich', 'Chick-fil-A Chicken Sandwich');
-expect('chickfila', 'Sausage Egg Cheese Biscuit', 'Sausage, Egg & Cheese Biscuit'); expect('chickfila', 'Spicy Chicken Biscut', 'Spicy Chicken Biscuit'); expect('chickfila', 'chocolate shake', 'Milkshake');
+expect('chickfila', 'Sausage Egg Cheese Biscuit', 'incorrect'); expect('chickfila', 'Spicy Chicken Biscut', 'incorrect'); expect('chickfila', 'chocolate shake', 'Milkshake');
 // Monopoly
 expect('monopoly', 'Boardwalk', 'Boardwalk'); expect('monopoly', 'B&O', 'B&O Railroad'); expect('monopoly', 'Pennsylvania', 'review'); expect('monopoly', 'Free Parking', 'incorrect');
 expect('monopoly', 'Marvin Gardens', 'Marvin Gardens'); expect('monopoly', 'St. James Place', 'St. James Place'); expect('monopoly', 'Mediteranean Ave', 'Mediterranean Avenue'); expect('monopoly', 'Jail', 'incorrect');
@@ -96,7 +96,7 @@ expect('princesses', 'Pocohontas', 'Pocahontas'); expect('princesses', 'Repunzel
 const sp = (c, t) => splitAnswers(t, idx[c]);
 assert.deepEqual(sp('pixar', 'Toy Story, Monsters, Inc., Finding Nemo'), ['Toy Story', 'Monsters, Inc.', 'Finding Nemo']);
 assert.deepEqual(sp('pixar', 'Up\nCoco; Soul,Luca'), ['Up', 'Coco', 'Soul', 'Luca']);
-assert.deepEqual(sp('chickfila', 'Waffle Fries, Chicken, Egg & Cheese Biscuit, Milkshake'), ['Waffle Fries', 'Chicken, Egg & Cheese Biscuit', 'Milkshake']);
+assert.deepEqual(sp('chickfila', 'Waffle Fries, Chicken, Egg & Cheese Biscuit, Milkshake'), ['Waffle Fries', 'Chicken, Egg & Cheese Biscuit', 'Milkshake']); // still kept whole so it is marked incorrect as one answer
 assert.deepEqual(sp('pixar', 'Monstors, Inc, Cars'), ['Monstors, Inc', 'Cars']);
 assert.deepEqual(sp('pixar', '1. Toy Story\n2. Up\n- Cars'), ['Toy Story', 'Up', 'Cars']);
 
