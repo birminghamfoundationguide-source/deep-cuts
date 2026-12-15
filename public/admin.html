@@ -289,7 +289,7 @@ function overview() {
       <div class="card stat"><div class="k">Possible correct answers</div><div class="v num">${totalAns}</div><div class="muted">Eligibility cutoff ${esc(S.keys.cutoff || '')}</div></div>
       <div class="card stat"><div class="k">Answers needing review</div><div class="v num">${pend}</div><div class="muted">${unres ? unres + ' left unresolved · ' : ''}<a href="#review">Open review queue</a></div></div>
       <div class="card stat"><div class="k">Most recent submission</div><div class="v" style="font-size:26px">${last ? esc(when(last.createdAt)) : '—'}</div><div class="muted">${last ? esc(last.pid) : 'No responses yet'}</div></div>
-      <div class="card stat"><div class="k">Deep cuts right now</div><div class="v num">${n ? S.results.reduce((t, c) => t + c.answers.filter(a => a.cls === 'DEEP CUT').length, 0) : '—'}</div><div class="muted">Correct answers nobody named</div></div>
+      <div class="card stat"><div class="k">Answers nobody has named yet</div><div class="v num">${n ? S.results.reduce((t, c) => t + c.answers.filter(a => a.count === 0).length, 0) : '—'}</div><div class="muted">They score 5 points, in the 0–20% tier</div></div>
     </div>
     <p class="live" style="margin-top:18px">Updates automatically every 10 seconds.</p>`;
 }
@@ -411,26 +411,26 @@ function results() {
   if (ui.resCat) list = list.filter(c => c.catId === ui.resCat);
   const q = k(ui.resQ);
   const sorter = { pop: (a, b) => b.count - a.count || a.name.localeCompare(b.name), pts: (a, b) => (b.points ?? 0) - (a.points ?? 0) || a.count - b.count || a.name.localeCompare(b.name), az: (a, b) => a.name.localeCompare(b.name) }[ui.resSort];
-  const classes = ['Very Common', 'Common', 'Uncommon', 'Rare', 'Very Rare', 'DEEP CUT'];
+  const classes = ['Very Common', 'Common', 'Uncommon', 'Rare', 'Very Rare'];
   const body = list.map(c => {
     let rows = c.answers.slice();
     if (ui.resCls) rows = rows.filter(a => a.cls === ui.resCls);
     if (q) rows = rows.filter(a => k(a.name).includes(q));
     rows.sort(sorter);
     if (!rows.length) return '';
-    const deep = c.answers.filter(a => a.cls === 'DEEP CUT').length;
+    const deep = c.answers.filter(a => a.count === 0).length;
     if (ui.resView === 'tiers') {
-      const tiers = [[1, '81–100%'], [2, '61–80%'], [3, '41–60%'], [4, '21–40%'], [5, '1–20%'], [7, 'Nobody said it']];
-      return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} deep cut${deep === 1 ? '' : 's'}</small></h3><p class="muted" style="margin:0 0 12px">${esc(c.question || '')}</p>
-        ${n ? `<div class="tiers">${tiers.map(([pt, rng]) => { const list = rows.filter(a => a.points === pt); return `<div class="tier ${pt === 7 ? 'deep7' : ''}"><div class="th"><span class="pts ${pt === 7 ? 'p7' : ''}">${pt}</span><span><b>${pt === 1 ? '1 point' : pt + ' points'}</b><br><small>${rng}</small></span></div>${list.length ? list.map(a => `<div class="ta"><span>${esc(a.name)}</span><em class="num">${fmtPct(a.pct)}</em></div>`).join('') : '<div class="ta muted">—</div>'}</div>`; }).join('')}</div>` : '<p class="muted">Waiting for the first completed survey.</p>'}</div>`;
+      const tiers = [[1, '81–100%'], [2, '61–80%'], [3, '41–60%'], [4, '21–40%'], [5, '0–20%']];
+      return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} nobody named</small></h3><p class="muted" style="margin:0 0 12px">${esc(c.question || '')}</p>
+        ${n ? `<div class="tiers">${tiers.map(([pt, rng]) => { const list = rows.filter(a => a.points === pt); return `<div class="tier"><div class="th"><span class="pts">${pt}</span><span><b>${pt === 1 ? '1 point' : pt + ' points'}</b><br><small>${rng}</small></span></div>${list.length ? list.map(a => `<div class="ta"><span>${esc(a.name)}</span><em class="num">${fmtPct(a.pct)}</em></div>`).join('') : '<div class="ta muted">—</div>'}</div>`; }).join('')}</div>` : '<p class="muted">Waiting for the first completed survey.</p>'}</div>`;
     }
-    return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} deep cut${deep === 1 ? '' : 's'}</small></h3><p class="muted" style="margin:0 0 10px">${esc(c.question || '')}</p>
+    return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} nobody named</small></h3><p class="muted" style="margin:0 0 10px">${esc(c.question || '')}</p>
       <div class="scroll"><table><thead><tr><th>Answer</th><th class="r">Responses</th><th>Popularity</th><th class="r">Points</th><th>Classification</th></tr></thead><tbody>
-      ${rows.map(a => `<tr class="${a.cls === 'DEEP CUT' ? 'deep' : ''}"><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts ${a.cls === 'DEEP CUT' ? 'p7' : ''}">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td></tr>`).join('')}
+      ${rows.map(a => `<tr><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td></tr>`).join('')}
       </tbody></table></div></div>`;
   }).join('');
   $('#v-results').innerHTML = `
-    <h2>Results</h2><p class="sub">Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer: 81–100% = 1, 61–80% = 2, 41–60% = 3, 21–40% = 4, 1–20% = 5, and nobody = 7. Every correct answer is listed, including those nobody named.</p>
+    <h2>Results</h2><p class="sub">Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer: 81–100% = 1, 61–80% = 2, 41–60% = 3, 21–40% = 4, and 0–20% = 5. Every correct answer is listed, including those nobody named.</p>
     ${S.frozenAt ? `<div class="banner dark">Frozen ${esc(when(S.frozenAt))}. These scores stay fixed for gameplay. Unfreeze in Survey settings to see live numbers.</div>` : s.status === 'open' ? '<div class="banner">Provisional: the survey is still open, so these numbers will change.</div>' : ''}
     ${!n ? '<div class="banner">No points yet. Points are assigned once at least one participant has completed the survey.</div>' : ''}
     <div class="toolbar">
@@ -439,7 +439,6 @@ function results() {
       <div class="seg"><button data-view="tiers" class="${ui.resView === 'tiers' ? 'on' : ''}">Tier board</button><button data-view="table" class="${ui.resView === 'table' ? 'on' : ''}">Table</button></div>
       <div class="seg"><button data-sort="pop" class="${ui.resSort === 'pop' ? 'on' : ''}">Popularity</button><button data-sort="pts" class="${ui.resSort === 'pts' ? 'on' : ''}">Points</button><button data-sort="az" class="${ui.resSort === 'az' ? 'on' : ''}">A–Z</button></div>
       <input type="search" id="resq" placeholder="Search answers" value="${esc(ui.resQ)}" style="flex:1 1 180px">
-      <button class="btn sm ${ui.resCls === 'DEEP CUT' ? 'dark' : 'ghost'}" id="deeponly">Deep cuts only</button>
     </div>
     <div class="toolbar">
       <a class="btn sm" href="/api/admin/export?type=results&survey=${esc(S.surveyId)}">Export results CSV</a>
@@ -501,7 +500,6 @@ document.addEventListener('click', async e => {
   if (d.sort) { ui.resSort = d.sort; return results(); }
   if (d.view) { ui.resView = d.view; return results(); }
   if (d.kcat) { ui.keyCat = d.kcat; return keys(); }
-  if (t.id === 'deeponly') { ui.resCls = ui.resCls === 'DEEP CUT' ? '' : 'DEEP CUT'; return results(); }
   if (t.id === 'logout') { await api('/api/admin/logout', { method: 'POST' }).catch(() => {}); location.reload(); return; }
   if (d.approve) { const r = rowData(t); return act('decide', { ...r, t: 'm', a: d.approve }, 'Approved as ' + ansName(r.catId, d.approve)); }
   if ('reject' in d) { const r = rowData(t); return act('decide', { ...r, t: 'x' }, 'Marked incorrect'); }

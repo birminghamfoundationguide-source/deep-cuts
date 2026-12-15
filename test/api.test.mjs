@@ -54,7 +54,7 @@ const px = st.results.find(c => c.catId === 'pixar');
 const ans = n => px.answers.find(a => a.name === n);
 assert.equal(ans('Toy Story').count, 3); assert.equal(ans('Toy Story').points, 1);
 assert.equal(ans('Monsters, Inc.').count, 1); assert.equal(ans('Monsters, Inc.').points, 4);
-assert.equal(ans('Ratatouille').count, 1); assert.equal(ans('Soul').points, 7); assert.equal(ans('Soul').cls, 'DEEP CUT');
+assert.equal(ans('Ratatouille').count, 1); assert.equal(ans('Soul').points, 5); assert.equal(ans('Soul').cls, 'Very Rare');
 const rv = st.review.map(x => x.catId + ':' + x.text);
 assert.ok(rv.includes('pixar:Cars 4')); assert.ok(rv.includes('presidents:Bush'));
 assert.ok(!rv.some(x => x.includes('Californa')), 'obvious misspelling auto-matched');

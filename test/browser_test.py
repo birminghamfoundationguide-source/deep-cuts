@@ -157,10 +157,10 @@ with sync_playwright() as p:
     ok('approval recalculates results immediately (George W. Bush 2/2)')
     a.select_option('#rescat', '')
     a.screenshot(path=f'{OUT}/13-admin-results.png', full_page=False)
-    a.click('#deeponly'); a.wait_for_timeout(200)
-    assert a.locator('tr.deep').count() > 50
-    ok('Deep Cuts filter shows zero-response answers with 7 points')
-    a.click('#deeponly'); a.select_option('#rescat', ''); a.click('[data-view="tiers"]'); a.wait_for_timeout(200); a.screenshot(path=f'{OUT}/17-admin-tiers.png', full_page=False)
+    a.select_option('#rescls', 'Very Rare'); a.wait_for_timeout(200)
+    assert a.locator('.pts', has_text='5').count() > 50
+    ok('answers nobody named score 5 points in the 0-20% tier')
+    a.select_option('#rescls', ''); a.select_option('#rescat', ''); a.click('[data-view="tiers"]'); a.wait_for_timeout(200); a.screenshot(path=f'{OUT}/17-admin-tiers.png', full_page=False)
     a.goto(BASE + '/admin#keys')
     a.locator('[data-kcat="pixar"]').click()
     a.screenshot(path=f'{OUT}/14-admin-keys.png', full_page=False)
