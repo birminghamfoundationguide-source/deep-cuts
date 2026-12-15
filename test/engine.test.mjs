@@ -20,7 +20,7 @@ function expect(c, text, want) {
 const counts = Object.fromEntries(keys.categories.map(c => [c.id, c.answers.length]));
 console.log('answer counts', counts);
 assert.equal(counts.states_a, 21); assert.equal(counts.presidents, 45); assert.equal(counts.nba, 30);
-assert.equal(counts.holidays, 45); assert.equal(counts.disciples, 12); assert.equal(counts.monopoly, 28);
+assert.equal(counts.holidays, 45); assert.equal(counts.clue, 22); assert.equal(counts.chickfila, 46); assert.equal(counts.monopoly, 28);
 assert.equal(counts.na_countries, 23); assert.equal(counts.princesses, 13); assert.equal(counts.pixar, 31); assert.equal(counts.mcu, 38);
 
 // Alias collisions inside a category that were NOT declared ambiguous
@@ -57,11 +57,10 @@ expect('presidents', 'FDR', 'Franklin D. Roosevelt'); expect('presidents', 'JFK'
 expect('presidents', 'George W Bush', 'George W. Bush'); expect('presidents', 'Ike', 'Dwight D. Eisenhower'); expect('presidents', 'Trump', 'Donald Trump');
 expect('presidents', 'Grover Cleaveland', 'Grover Cleveland'); expect('presidents', 'Johnston', 'review'); expect('presidents', 'Ben Franklin', 'incorrect');
 expect('presidents', 'Eisenhower', 'Dwight D. Eisenhower'); expect('presidents', 'Eisenhauer', 'Dwight D. Eisenhower'); expect('presidents', 'Abe Lincon', 'Abraham Lincoln');
-// Disciples
-for (const t of ['James', 'Simon', 'Judas']) expect('disciples', t, 'review');
-expect('disciples', 'Peter', 'Simon Peter'); expect('disciples', 'Levi', 'Matthew'); expect('disciples', 'Nathanael', 'Bartholomew'); expect('disciples', 'Didymus', 'Thomas');
-expect('disciples', 'Judas son of James', 'Thaddaeus'); expect('disciples', 'Paul', 'incorrect'); expect('disciples', 'Matthias', 'incorrect'); expect('disciples', 'Mathias', 'incorrect');
-expect('disciples', 'Judas Iscariot', 'Judas Iscariot'); expect('disciples', 'Bartholemew', 'Bartholomew'); expect('disciples', 'Thadeus', 'Thaddaeus');
+// Clue
+for (const [t, w] of [['Miss Scarlet', 'Miss Scarlet'], ['Scarlett', 'Miss Scarlet'], ['Col. Mustard', 'Colonel Mustard'], ['Reverend Green', 'Mr. Green'], ['Mrs Peacok', 'Mrs. Peacock'], ['Prof. Plum', 'Professor Plum'], ['Dr Orchid', 'Dr. Orchid'], ['Chef White', 'Mrs. White'], ['candle stick', 'Candlestick'], ['lead pipe', 'Lead Pipe'], ['gun', 'Revolver'], ['Wrentch', 'Wrench'], ['Billiards Room', 'Billiard Room'], ['Conservatroy', 'Conservatory'], ['Dining room', 'Dining Room'], ['Libary', 'Library'], ['ballroom', 'Ballroom']]) expect('clue', t, w);
+for (const t of ['Mr. Boddy', 'Poison', 'Bathroom', 'Garage']) expect('clue', t, 'incorrect');
+expect('clue', 'Mrs', 'review');
 // Holidays
 expect('holidays', 'July Fourth', 'Independence Day'); expect('holidays', 'MLK Day', 'Martin Luther King Jr. Day'); expect('holidays', 'Chinese New Year', 'Lunar New Year');
 expect('holidays', 'Fat Tuesday', 'Mardi Gras'); expect('holidays', '4th of July', 'Independence Day'); expect('holidays', "St. Paddy's Day", "St. Patrick's Day");
