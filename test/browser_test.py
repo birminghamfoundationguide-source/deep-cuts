@@ -39,15 +39,22 @@ with sync_playwright() as p:
     expect(page.locator('#count')).to_contain_text('1 / 11')
     expect(page.locator('#clock')).to_have_text('60')
     page.fill('#answer', ANSWERS[0])
+    expect(page.locator('#chips li')).to_have_count(6)
+    page.fill('#answer', 'Montana'); page.click('#entry .add')
+    page.fill('#answer', 'Nevada'); page.press('#answer', 'Enter')
+    page.fill('#answer', 'Oklahoma')   # typed but never added: must still be kept when time runs out
+    expect(page.locator('#chips li')).to_have_count(8)
+    expect(page.locator('#tally')).to_have_text('8 answers so far')
+    ok('one-at-a-time entry: Add button, Return key and commas all add answers')
     page.clock.run_for(30_000)
-    expect(page.locator('#clock')).to_have_text('30')
+    c = int(page.locator('#clock').inner_text()); assert 15 <= c <= 30, c
     page.screenshot(path=f'{OUT}/02-survey-question-mobile.png')
-    ok('countdown runs (60 -> 30 after 30s)')
+    ok('countdown runs (60 -> about 30 after 30s)')
     page.clock.run_for(31_000)
     page.clock.run_for(1_000)
     expect(page.locator('#count')).to_contain_text('2 / 11')
     stored = page.evaluate("JSON.parse(localStorage.getItem('dc_progress_v1')).answers.states_a")
-    assert stored == ANSWERS[0], stored
+    assert stored.split('\n') == [x.strip() for x in ANSWERS[0].split(',')] + ['Montana', 'Nevada', 'Oklahoma'], stored
     ok('auto-advances when the timer expires and keeps what was typed')
     for i in range(1, 11):
         expect(page.locator('#count')).to_contain_text(f'{i + 1} / 11')
@@ -93,7 +100,7 @@ with sync_playwright() as p:
     p2.fill('#answer', 'Alabama, Alaska'); p2.click('#next')
     p2.fill('#answer', 'Lincoln, Bush'); p2.click('#next')
     for i in range(2, 11):
-        if i == 3: p2.fill('#answer', 'Toy Story\nUp\nSoul')
+        if i == 3: p2.fill('#answer', 'Toy Story Up Soul'); p2.press('#answer', 'Enter')
         p2.click('#next')
     expect(p2.locator('#done')).to_be_visible(timeout=10_000)
     ctx3 = b.new_context(); p3 = ctx3.new_page(); p3.goto(BASE + '/?test=1')

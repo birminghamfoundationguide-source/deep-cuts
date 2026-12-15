@@ -41,10 +41,21 @@
   @keyframes pulse { 50% { opacity: .55; } }
   #qtext { font-size: clamp(30px, 8.4vw, 46px); margin-bottom: 14px; text-wrap: balance; }
   .note { background: var(--gray); border-left: 4px solid var(--gold); padding: 12px 14px; border-radius: 4px 10px 10px 4px; font-size: 14px; line-height: 1.45; margin: 0 0 14px; color: var(--cream2); }
-  textarea { width: 100%; flex: 1; min-height: 200px; max-height: 46dvh; resize: none; background: var(--gray); color: var(--cream); border: 2px solid var(--gray2); border-radius: var(--r); padding: 16px; font-size: 19px; line-height: 1.45; }
-  textarea:focus { outline: none; border-color: var(--gold); }
-  textarea::placeholder { color: #8a8278; }
-  .hint { font-size: 13px; color: var(--mute); margin: 8px 2px 16px; }
+  .entry { display: flex; gap: 8px; }
+  .entry input { flex: 1; min-width: 0; height: 60px; background: var(--gray); color: var(--cream); border: 2px solid var(--gray2); border-radius: var(--r); padding: 0 16px; font-size: 20px; }
+  .entry input:focus { outline: none; border-color: var(--gold); }
+  .entry input::placeholder { color: #8a8278; }
+  .entry .add { flex: none; height: 60px; min-height: 60px; padding: 0 22px; font-size: 18px; border-radius: var(--r); }
+  .hint { font-size: 14px; color: var(--mute); margin: 10px 2px 14px; }
+  .hint b { color: var(--cream); }
+  .chips { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; flex: 1; min-height: 60px; max-height: 38dvh; overflow-y: auto; }
+  .chips li { display: inline-flex; align-items: center; gap: 4px; background: var(--cream); color: var(--black); font-weight: 700; font-size: 17px; border-radius: 999px; padding: 6px 6px 6px 14px; animation: pop .25s cubic-bezier(.3,1.5,.5,1) both; max-width: 100%; }
+  .chips li span { overflow-wrap: anywhere; }
+  .chips li button { border: 0; background: transparent; width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 1; color: var(--black); display: grid; place-items: center; }
+  .chips li button:hover { background: rgba(0,0,0,.1); }
+  .chips .empty { background: none; color: #6f675d; font-weight: 600; font-size: 15px; padding: 6px 2px; animation: none; }
+  .tally { font-family: var(--display); font-weight: 800; font-variation-settings: 'wdth' 110; font-size: 14px; color: var(--gold); margin: 0 2px 8px; min-height: 1.2em; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } }
   #next { width: 100%; min-height: 60px; font-size: 19px; margin-top: auto; }
   .flash { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(24,24,24,.9); font-family: var(--display); font-weight: 900; font-variation-settings: 'wdth' 125; font-size: 64px; color: var(--gold); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .flash.on { opacity: 1; }
@@ -71,7 +82,7 @@
     <ul class="rules">
       <li><b id="ncat">11</b><span>categories, one at a time</span></li>
       <li><b>60s</b><span>for each one, with a timer. Move on whenever you run out of ideas.</span></li>
-      <li><b>a, b</b><span>Separate answers with commas or new lines. Spelling doesn't need to be perfect.</span></li>
+      <li><b>+ Add</b><span>Type one answer at a time and tap Add (or press Return). Spelling doesn't need to be perfect.</span></li>
       <li><b>solo</b><span>No looking anything up and no asking for help. Your own memory only.</span></li>
     </ul>
     <div class="go">
@@ -88,9 +99,14 @@
     </div>
     <h1 id="qtext"></h1>
     <p class="note" id="qnote" hidden></p>
-    <label class="sr" for="answer">Your answers</label>
-    <textarea id="answer" placeholder="Type every answer you can think of…" autocomplete="off" autocapitalize="words" spellcheck="false"></textarea>
-    <div class="hint">Commas or new lines between answers.</div>
+    <form class="entry" id="entry" autocomplete="off">
+      <label class="sr" for="answer">Type one answer</label>
+      <input id="answer" type="text" placeholder="Type one answer…" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="enter" maxlength="120">
+      <button class="btn add" type="submit">Add</button>
+    </form>
+    <div class="hint"><b>One answer at a time.</b> Tap Add or press Return after each one.</div>
+    <div class="tally" id="tally"></div>
+    <ul class="chips" id="chips" aria-live="polite"></ul>
     <button class="btn" id="next">Next question</button>
   </section>
 
@@ -189,7 +205,8 @@
     $('count').innerHTML = `<b>${st.i + 1}</b> / ${survey.questions.length}`;
     $('qtext').textContent = q.text;
     $('qnote').hidden = !q.note; $('qnote').textContent = q.note || '';
-    $('answer').value = st.answers[q.catId] || '';
+    $('answer').value = '';
+    drawChips();
     $('next').textContent = st.i === survey.questions.length - 1 ? 'Finish & submit' : 'Next question';
     $('next').disabled = false;
     clearInterval(tick); tick = setInterval(update, 200); update();
@@ -203,14 +220,36 @@
     if (left <= 0) advance(true);
   }
   function focusBox() { try { $('answer').focus({ preventScroll: true }); } catch {} }
-  $('answer').addEventListener('input', () => { const q = survey.questions[st.i]; st.answers[q.catId] = $('answer').value; save(); });
+  // Answers for the current category live as one per line in st.answers[catId]
+  const list = () => { const q = survey.questions[st.i]; return (st.answers[q.catId] || '').split('\n').map(x => x.trim()).filter(Boolean); };
+  const setList = l => { const q = survey.questions[st.i]; st.answers[q.catId] = l.join('\n'); save(); };
+  function drawChips() {
+    const l = list();
+    const ul = $('chips'); ul.textContent = '';
+    if (!l.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'Your answers will show up here.'; ul.append(li); }
+    l.forEach((a, i) => {
+      const li = document.createElement('li'); const sp = document.createElement('span'); sp.textContent = a;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '\u00d7'; b.setAttribute('aria-label', 'Remove ' + a);
+      b.onclick = () => { const m = list(); m.splice(i, 1); setList(m); drawChips(); focusBox(); };
+      li.append(sp, b); ul.append(li);
+    });
+    $('tally').textContent = l.length ? l.length + (l.length === 1 ? ' answer' : ' answers') + ' so far' : '';
+    ul.scrollTop = ul.scrollHeight;
+  }
+  function addFromInput() {
+    const v = $('answer').value; if (!v.trim()) return false;
+    const parts = v.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+    setList([...list(), ...parts]); $('answer').value = ''; drawChips(); return true;
+  }
+  $('entry').addEventListener('submit', e => { e.preventDefault(); addFromInput(); focusBox(); });
+  $('answer').addEventListener('input', () => { if (/[,;]/.test($('answer').value)) addFromInput(); });
 
   let advancing = false;
   function advance(timedOut) {
     if (advancing) return; advancing = true;
     clearInterval(tick);
     const q = survey.questions[st.i];
-    st.answers[q.catId] = $('answer').value;
+    if ($('answer').value.trim()) addFromInput();
     st.timings[st.i] = Math.round(Math.min(SECONDS, SECONDS - (st.deadline - Date.now()) / 1000));
     const last = st.i >= survey.questions.length - 1;
     const go = () => {

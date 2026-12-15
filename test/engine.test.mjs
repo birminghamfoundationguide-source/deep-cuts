@@ -99,6 +99,19 @@ assert.deepEqual(sp('chickfila', 'Waffle Fries, Chicken, Egg & Cheese Biscuit, M
 assert.deepEqual(sp('pixar', 'Monstors, Inc, Cars'), ['Monstors, Inc', 'Cars']);
 assert.deepEqual(sp('pixar', '1. Toy Story\n2. Up\n- Cars'), ['Toy Story', 'Up', 'Cars']);
 
+// Run-together answers with no commas get split into known answers
+const runTog = processAll({ keys, responses: [{ id: 'a', answers: { states_a: 'Alabama Alaska Arizona North Carolina Florida', pixar: 'toy story up cars 2 ratatouile', presidents: 'Lincoln Washington Obama' } }], questions: [{ catId: 'states_a' }, { catId: 'pixar' }, { catId: 'presidents' }] });
+const cnt = (ci, n) => runTog.categories[ci].answers.find(a => a.name === n).count;
+for (const n of ['Alabama', 'Alaska', 'Arizona', 'North Carolina', 'Florida']) assert.equal(cnt(0, n), 1, n);
+assert.equal(cnt(0, 'South Carolina'), 0);
+for (const n of ['Toy Story', 'Up', 'Cars 2', 'Ratatouille']) assert.equal(cnt(1, n), 1, n);
+assert.equal(cnt(1, 'Cars'), 0);
+for (const n of ['Abraham Lincoln', 'George Washington', 'Barack Obama']) assert.equal(cnt(2, n), 1, n);
+assert.equal(runTog.categories[0].entries.filter(e => e.status === 'review').length, 0);
+// a single real multi-word answer is never broken apart
+const keep = processAll({ keys, responses: [{ id: 'a', answers: { mcu: 'Spider-Man No Way Home' } }], questions: [{ catId: 'mcu' }] });
+assert.equal(keep.categories[0].answers.find(a => a.name === 'Spider-Man: No Way Home').count, 1);
+
 // Scoring thresholds
 assert.equal(points(81, 100).points, 1); assert.equal(points(80, 100).points, 2); assert.equal(points(61, 100).points, 2);
 assert.equal(points(60, 100).points, 3); assert.equal(points(40, 100).points, 4); assert.equal(points(20, 100).points, 5);
