@@ -19,9 +19,9 @@ function expect(c, text, want) {
 // Counts
 const counts = Object.fromEntries(keys.categories.map(c => [c.id, c.answers.length]));
 console.log('answer counts', counts);
-assert.equal(counts.states_a, 21); assert.equal(counts.presidents, 45); assert.equal(counts.nba, 30);
-assert.equal(counts.holidays, 45); assert.equal(counts.clue, 22); assert.equal(counts.chickfila, 46); assert.equal(counts.monopoly, 28);
-assert.equal(counts.na_countries, 23); assert.equal(counts.princesses, 13); assert.equal(counts.pixar, 31); assert.equal(counts.mcu, 38);
+assert.equal(counts.states_a, 21); assert.equal(counts.presidents, 40); assert.equal(counts.nba, 30);
+assert.equal(counts.holidays, 45); assert.equal(counts.clue, 22); assert.equal(counts.chickfila, 22); assert.equal(counts.monopoly, 28);
+assert.equal(counts.na_countries, 23); assert.equal(counts.princesses, 13); assert.equal(counts.pixar, 31); assert.equal(counts.mcu, 17);
 
 // Alias collisions inside a category that were NOT declared ambiguous
 for (const c of keys.categories) {
@@ -34,8 +34,8 @@ expect('states_a', 'Californa', 'California');
 expect('states_a', 'Gergia', 'Georgia');
 expect('states_a', 'Louisianna', 'Louisiana');
 expect('pixar', 'Ratatouie', 'Ratatouille');
-expect('presidents', 'Barak Obama', 'Barack Obama');
-expect('presidents', 'Abraham Linkon', 'Abraham Lincoln');
+
+
 expect('nba', 'Philidelphia 76ers', 'Philadelphia 76ers');
 expect('pixar', 'Monstors Inc', 'Monsters, Inc.');
 expect('nba', 'LA Lakers', 'Los Angeles Lakers');
@@ -51,12 +51,9 @@ expect('states_a', 'Arkansas', 'incorrect'); expect('states_a', 'Arkansaw', 'inc
 expect('states_a', 'Carolina', 'review'); expect('states_a', 'N. Dakota', 'North Dakota'); expect('states_a', 'WV', 'West Virginia');
 expect('states_a', 'Ohio', 'incorrect'); expect('states_a', 'Iowa', 'Iowa'); expect('states_a', 'Pensylvania', 'Pennsylvania'); expect('states_a', 'Virgina', 'Virginia');
 expect('states_a', 'Missisippi', 'incorrect'); expect('states_a', 'Minnesotta', 'Minnesota');
-// Presidents
-for (const t of ['Bush', 'Roosevelt', 'Adams', 'Johnson', 'Harrison', 'George Bush']) expect('presidents', t, 'review');
-expect('presidents', 'FDR', 'Franklin D. Roosevelt'); expect('presidents', 'JFK', 'John F. Kennedy'); expect('presidents', 'Teddy Roosevelt', 'Theodore Roosevelt');
-expect('presidents', 'George W Bush', 'George W. Bush'); expect('presidents', 'Ike', 'Dwight D. Eisenhower'); expect('presidents', 'Trump', 'Donald Trump');
-expect('presidents', 'Grover Cleaveland', 'Grover Cleveland'); expect('presidents', 'Johnston', 'review'); expect('presidents', 'Ben Franklin', 'incorrect');
-expect('presidents', 'Eisenhower', 'Dwight D. Eisenhower'); expect('presidents', 'Eisenhauer', 'Dwight D. Eisenhower'); expect('presidents', 'Abe Lincon', 'Abraham Lincoln');
+// Presidents (by last name)
+for (const [t, w] of [['Bush', 'Bush'], ['George W Bush', 'Bush'], ['Bush Sr', 'Bush'], ['George Bush', 'Bush'], ['Adams', 'Adams'], ['John Quincy Adams', 'Adams'], ['Roosevelt', 'Roosevelt'], ['FDR', 'Roosevelt'], ['Teddy Roosevelt', 'Roosevelt'], ['Johnson', 'Johnson'], ['LBJ', 'Johnson'], ['Harrison', 'Harrison'], ['JFK', 'Kennedy'], ['Ike', 'Eisenhower'], ['Trump', 'Trump'], ['Grover Cleaveland', 'Cleveland'], ['Eisenhauer', 'Eisenhower'], ['Abe Lincon', 'Lincoln'], ['Barak Obama', 'Barack Obama'.split(' ')[1]], ['Abraham Linkon', 'Lincoln'], ['Regan', 'Reagan'], ['Roosevelet', 'Roosevelt']]) expect('presidents', t, w);
+expect('presidents', 'Ben Franklin', 'incorrect');
 // Clue
 for (const [t, w] of [['Miss Scarlet', 'Miss Scarlet'], ['Scarlett', 'Miss Scarlet'], ['Col. Mustard', 'Colonel Mustard'], ['Reverend Green', 'Mr. Green'], ['Mrs Peacok', 'Mrs. Peacock'], ['Prof. Plum', 'Professor Plum'], ['Dr Orchid', 'Dr. Orchid'], ['Chef White', 'Mrs. White'], ['candle stick', 'Candlestick'], ['lead pipe', 'Lead Pipe'], ['gun', 'Revolver'], ['Wrentch', 'Wrench'], ['Billiards Room', 'Billiard Room'], ['Conservatroy', 'Conservatory'], ['Dining room', 'Dining Room'], ['Libary', 'Library'], ['ballroom', 'Ballroom']]) expect('clue', t, w);
 for (const t of ['Mr. Boddy', 'Poison', 'Bathroom', 'Garage']) expect('clue', t, 'incorrect');
@@ -65,14 +62,14 @@ expect('clue', 'Mrs', 'review');
 expect('holidays', 'July Fourth', 'Independence Day'); expect('holidays', 'MLK Day', 'Martin Luther King Jr. Day'); expect('holidays', 'Chinese New Year', 'Lunar New Year');
 expect('holidays', 'Fat Tuesday', 'Mardi Gras'); expect('holidays', '4th of July', 'Independence Day'); expect('holidays', "St. Paddy's Day", "St. Patrick's Day");
 expect('holidays', 'Eid', 'review'); expect('holidays', 'Valentines', "Valentine's Day"); expect('holidays', 'Hannukah', 'Hanukkah'); expect('holidays', 'Thanksgving', 'Thanksgiving');
-expect('holidays', 'Christmas', 'Christmas'); expect('holidays', 'Christmas Eve', 'Christmas Eve'); expect('holidays', 'my birthday', 'incorrect'); expect('holidays', 'New Years', 'review');
+expect('holidays', 'Christmas', 'Christmas'); expect('holidays', 'Christmas Eve', 'Christmas Eve'); expect('holidays', 'my birthday', 'incorrect'); 
 // Chick-fil-A
 expect('chickfila', 'Chicken Sandwich', 'Chick-fil-A Chicken Sandwich'); expect('chickfila', 'Spicy Chicken Sandwich', 'Spicy Chicken Sandwich');
 expect('chickfila', 'Grilled Chicken Sandwich', 'Grilled Chicken Sandwich'); expect('chickfila', 'Chicken Nuggets', 'Chick-fil-A Nuggets');
-expect('chickfila', 'Grilled Nuggets', 'Grilled Nuggets'); expect('chickfila', 'Waffle Fries', 'Waffle Potato Fries'); expect('chickfila', 'Cookies & Cream Milkshake', 'Milkshake');
-expect('chickfila', 'Frosted Lemonade', 'Frosted Lemonade'); expect('chickfila', 'Chicken Biscuit', 'incorrect'); expect('chickfila', 'Chick-n-Minis', 'incorrect'); expect('chickfila', 'Hashbrowns', 'incorrect'); expect('chickfila', 'Chick fil a sandwich', 'Chick-fil-A Chicken Sandwich');
+expect('chickfila', 'Grilled Nuggets', 'Grilled Nuggets'); expect('chickfila', 'Waffle Fries', 'Waffle Potato Fries'); expect('chickfila', 'Cookies & Cream Milkshake', 'incorrect'); expect('chickfila', 'Cobb Salad', 'Salad'); expect('chickfila', 'salads', 'Salad'); expect('chickfila', 'Market salad', 'Salad'); expect('chickfila', 'ice cream cone', 'Icedream'); expect('chickfila', 'icedream cup', 'Icedream'); expect('chickfila', 'Lemonade', 'incorrect'); expect('chickfila', 'Sweet tea', 'incorrect'); expect('chickfila', 'soup', 'Chicken Noodle Soup'); expect('chickfila', 'Tortilla soup', 'incorrect');
+expect('chickfila', 'Frosted Lemonade', 'incorrect'); expect('chickfila', 'Chicken Biscuit', 'incorrect'); expect('chickfila', 'Chick-n-Minis', 'incorrect'); expect('chickfila', 'Hashbrowns', 'incorrect'); expect('chickfila', 'Chick fil a sandwich', 'Chick-fil-A Chicken Sandwich');
 expect('chickfila', 'chick fil a sauce', 'incorrect'); expect('chickfila', 'Polynesian sauce', 'incorrect'); expect('chickfila', 'Chiken Sandwhich', 'Chick-fil-A Chicken Sandwich');
-expect('chickfila', 'Sausage Egg Cheese Biscuit', 'incorrect'); expect('chickfila', 'Spicy Chicken Biscut', 'incorrect'); expect('chickfila', 'chocolate shake', 'Milkshake');
+expect('chickfila', 'Sausage Egg Cheese Biscuit', 'incorrect'); expect('chickfila', 'Spicy Chicken Biscut', 'incorrect'); expect('chickfila', 'chocolate shake', 'incorrect');
 // Monopoly
 expect('monopoly', 'Boardwalk', 'Boardwalk'); expect('monopoly', 'B&O', 'B&O Railroad'); expect('monopoly', 'Pennsylvania', 'review'); expect('monopoly', 'Free Parking', 'incorrect');
 expect('monopoly', 'Marvin Gardens', 'Marvin Gardens'); expect('monopoly', 'St. James Place', 'St. James Place'); expect('monopoly', 'Mediteranean Ave', 'Mediterranean Avenue'); expect('monopoly', 'Jail', 'incorrect');
@@ -81,12 +78,9 @@ expect('monopoly', 'Waterworks', 'Water Works'); expect('monopoly', 'Railroad', 
 expect('na_countries', 'USA', 'United States'); expect('na_countries', 'St Kitts', 'Saint Kitts and Nevis'); expect('na_countries', 'Puerto Rico', 'incorrect');
 expect('na_countries', 'Greenland', 'incorrect'); expect('na_countries', 'Dominca', 'Dominica'); expect('na_countries', 'Dominican', 'review'); expect('na_countries', 'Guatamala', 'Guatemala');
 expect('na_countries', 'Nicaraugua', 'Nicaragua'); expect('na_countries', 'Trinidad', 'Trinidad and Tobago'); expect('na_countries', 'Mexico', 'Mexico'); expect('na_countries', 'Bahamas', 'Bahamas');
-// MCU
-expect('mcu', 'Endgame', 'Avengers: Endgame'); expect('mcu', 'Infinity War', 'Avengers: Infinity War'); expect('mcu', 'Civil War', 'Captain America: Civil War');
-expect('mcu', 'Ragnarok', 'Thor: Ragnarok'); expect('mcu', 'Avengers', 'review'); expect('mcu', 'Captain America', 'review'); expect('mcu', 'Spiderman', 'review');
-expect('mcu', 'Iron Man 4', 'review'); expect('mcu', 'Iron Man 2', 'Iron Man 2'); expect('mcu', 'Venom', 'incorrect'); expect('mcu', 'Avengers Doomsday', 'incorrect');
-expect('mcu', 'Guardians of the Galaxy 2', 'Guardians of the Galaxy Vol. 2'); expect('mcu', 'Thunderbolts', 'Thunderbolts*'); expect('mcu', 'Spider-Man: Brand New Day', 'Spider-Man: Brand New Day');
-expect('mcu', 'Black Panther', 'Black Panther'); expect('mcu', 'Thor', 'Thor'); expect('mcu', 'Shang Chi', 'Shang-Chi and the Legend of the Ten Rings');
+// MCU (by movie series)
+for (const [t, w] of [['Endgame', 'Avengers'], ['Avengers', 'Avengers'], ['The Avengers', 'Avengers'], ['Infinity War', 'Avengers'], ['Civil War', 'Captain America'], ['Captain America', 'Captain America'], ['Capt America', 'Captain America'], ['Ragnarok', 'Thor'], ['Hulk', 'Hulk'], ['The Incredible Hulk', 'Hulk'], ['Spiderman', 'Spider-Man'], ['No Way Home', 'Spider-Man'], ['Iron Man 2', 'Iron Man'], ['Iron Man 4', 'review'], ['Guardians of the Galaxy 2', 'Guardians of the Galaxy'], ['Wakanda Forever', 'Black Panther'], ['The Marvels', 'Captain Marvel'], ['Thunderbolts', 'Thunderbolts'], ['Shang Chi', 'Shang-Chi'], ['Dr Strange', 'Doctor Strange'], ['Quantumania', 'Ant-Man'], ['Fantastic Four', 'Fantastic Four']]) expect('mcu', t, w);
+for (const t of ['Venom', 'Avengers Doomsday', 'Batman', 'Loki']) expect('mcu', t, 'incorrect');
 // Princesses
 expect('princesses', 'Sleeping Beauty', 'Aurora'); expect('princesses', 'Briar Rose', 'Aurora'); expect('princesses', 'Elsa', 'incorrect'); expect('princesses', 'Anna', 'incorrect');
 expect('princesses', 'Pocohontas', 'Pocahontas'); expect('princesses', 'Repunzel', 'Rapunzel'); expect('princesses', 'Little Mermaid', 'review'); expect('princesses', 'Cinderela', 'Cinderella');
@@ -97,6 +91,7 @@ assert.deepEqual(sp('pixar', 'Toy Story, Monsters, Inc., Finding Nemo'), ['Toy S
 assert.deepEqual(sp('pixar', 'Up\nCoco; Soul,Luca'), ['Up', 'Coco', 'Soul', 'Luca']);
 assert.deepEqual(sp('chickfila', 'Waffle Fries, Chicken, Egg & Cheese Biscuit, Milkshake'), ['Waffle Fries', 'Chicken, Egg & Cheese Biscuit', 'Milkshake']); // still kept whole so it is marked incorrect as one answer
 assert.deepEqual(sp('pixar', 'Monstors, Inc, Cars'), ['Monstors, Inc', 'Cars']);
+assert.deepEqual(sp('pixar', 'Toy Story\nMonsters\nInc.\nUp'), ['Toy Story', 'Monsters, Inc.', 'Up']);
 assert.deepEqual(sp('pixar', '1. Toy Story\n2. Up\n- Cars'), ['Toy Story', 'Up', 'Cars']);
 
 // Run-together answers with no commas get split into known answers
@@ -106,11 +101,20 @@ for (const n of ['Alabama', 'Alaska', 'Arizona', 'North Carolina', 'Florida']) a
 assert.equal(cnt(0, 'South Carolina'), 0);
 for (const n of ['Toy Story', 'Up', 'Cars 2', 'Ratatouille']) assert.equal(cnt(1, n), 1, n);
 assert.equal(cnt(1, 'Cars'), 0);
-for (const n of ['Abraham Lincoln', 'George Washington', 'Barack Obama']) assert.equal(cnt(2, n), 1, n);
+for (const n of ['Lincoln', 'Washington', 'Obama']) assert.equal(cnt(2, n), 1, n);
 assert.equal(runTog.categories[0].entries.filter(e => e.status === 'review').length, 0);
 // a single real multi-word answer is never broken apart
 const keep = processAll({ keys, responses: [{ id: 'a', answers: { mcu: 'Spider-Man No Way Home' } }], questions: [{ catId: 'mcu' }] });
-assert.equal(keep.categories[0].answers.find(a => a.name === 'Spider-Man: No Way Home').count, 1);
+assert.equal(keep.categories[0].answers.find(a => a.name === 'Spider-Man').count, 1);
+
+// Small fixes + Chick-fil-A sizes/counts
+expect('monopoly', 'Park Ave', 'Park Place'); expect('holidays', 'New Years', "New Year's Day"); expect('clue', 'Parlor', 'incorrect');
+const qty = processAll({ keys, responses: [{ id: 'a', answers: { chickfila: '8 count grilled nuggets, 10ct Nugget, Large Waffle Fries, Sandwich, Chicken Sammie' } }], questions: [{ catId: 'chickfila' }] });
+const qn = n => qty.categories[0].answers.find(a => a.name === n).count;
+assert.equal(qn('Grilled Nuggets'), 1); assert.equal(qn('Chick-fil-A Nuggets'), 1); assert.equal(qn('Waffle Potato Fries'), 1); assert.equal(qn('Chick-fil-A Chicken Sandwich'), 1);
+// Same last name typed twice counts once
+const bb = processAll({ keys, responses: [{ id: 'a', answers: { presidents: 'Bush, Bush, George W Bush, Adams, John Quincy Adams' } }], questions: [{ catId: 'presidents' }] });
+assert.equal(bb.categories[0].answers.find(a => a.name === 'Bush').count, 1); assert.equal(bb.categories[0].answers.find(a => a.name === 'Adams').count, 1);
 
 // Scoring thresholds
 assert.equal(points(81, 100).points, 1); assert.equal(points(80, 100).points, 2); assert.equal(points(61, 100).points, 2);

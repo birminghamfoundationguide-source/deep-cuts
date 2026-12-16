@@ -13,7 +13,7 @@ ANSWERS = [
     'Barak Obama, Abraham Linkon, Bush, Roosevelt, FDR',
     'Lakers, Philidelphia 76ers, Cavs, OKC, Mavs',
     'Toy Story, Monsters, Inc., Finding Nemo, Ratatouie, Cars 4',
-    'Christmas, July Fourth, MLK Day, Fat Tuesday',
+    'Christmas, July Fourth, MLK Day, Fat Tuesday, Eid',
     'Chicken Sandwich, Waffle Fries, Cookies & Cream Milkshake, Chicken, Egg & Cheese Biscuit',
     'Peter, Andrew, James, Judas Iscariot, Paul',
     'Boardwalk, Park Place, B&O, Free Parking',
@@ -124,21 +124,19 @@ with sync_playwright() as p:
     expect(a.locator('.rv').first).to_be_visible()
     a.screenshot(path=f'{OUT}/11-admin-review.png', full_page=True)
     texts = a.locator('.rv .txt').all_inner_texts()
-    assert 'Cars 4' in texts and 'Bush' in texts and 'Californa' not in texts, texts
-    ok('review queue holds only uncertain answers (Cars 4, Bush…), not obvious misspellings')
+    assert 'Cars 4' in texts and 'Californa' not in texts and 'Inc.' not in texts and 'Monsters' not in texts, texts
+    ok('review queue holds only uncertain answers (Cars 4…), not obvious misspellings or split titles')
     # autocomplete: choose Ratatouille? It auto-matched; instead choose for "Cars 4" -> reject; "Linkon" -> choose via combobox
-    row = a.locator('.rv', has=a.locator('.txt', has_text='Abraham Linkon'))
-    if row.count() == 0:
-        row = a.locator('.rv').filter(has_text='Bush').first
+    row = a.locator('.rv').filter(has_text='Cars 4').first
     inp = row.locator('[data-combo]')
-    inp.click(); inp.type('Linc')
-    expect(row.locator('.menu')).to_contain_text('Abraham Lincoln')
+    inp.click(); inp.type('Toy')
+    expect(row.locator('.menu')).to_contain_text('Toy Story')
     a.screenshot(path=f'{OUT}/12-admin-autocomplete.png')
     ok('review autocomplete suggests only answers from that category')
     a.keyboard.press('Escape')
     # Pixar autocomplete "Rat" check on a pixar row
     prow = a.locator('.rv').filter(has_text='Cars 4').first
-    pinp = prow.locator('[data-combo]'); pinp.click(); pinp.type('Rat')
+    pinp = prow.locator('[data-combo]'); pinp.fill(''); pinp.click(); pinp.type('Rat')
     expect(prow.locator('.menu div').first).to_have_text('Ratatouille')
     ok('typing "Rat" on a Pixar answer suggests Ratatouille')
     a.keyboard.press('Escape')
@@ -146,15 +144,18 @@ with sync_playwright() as p:
     expect(a.locator('.rv').filter(has_text='Cars 4')).to_have_count(0)
     ok('marking incorrect removes it from the queue')
     # approve Bush -> George W. Bush via suggestion chip
-    brow = a.locator('.rv').filter(has=a.locator('.txt', has_text='Bush')).first
-    brow.locator('button.chip', has_text='George W. Bush').click()
+    brow = a.locator('.rv').filter(has=a.locator('.txt', has_text='Eid')).first
+    brow.locator('button.chip', has_text='Eid al-Fitr').click()
     a.wait_for_timeout(500)
     a.goto(BASE + '/admin#results')
     a.click('[data-view="table"]')
     a.select_option('#rescat', 'presidents')
-    gw = a.locator('tr', has=a.locator('td', has_text='George W. Bush')).first
+    gw = a.locator('tr', has=a.locator('td', has_text='Bush')).first
     expect(gw).to_contain_text('2 / 2')
-    ok('approval recalculates results immediately (George W. Bush 2/2)')
+    a.select_option('#rescat', 'holidays')
+    cs = a.locator('tr', has=a.locator('td', has_text='Eid al-Fitr')).first
+    expect(cs).to_contain_text('1 / 2')
+    ok('presidents score by last name (Bush 2/2) and an approval recalculates immediately')
     a.select_option('#rescat', '')
     a.screenshot(path=f'{OUT}/13-admin-results.png', full_page=False)
     a.select_option('#rescls', 'Very Rare'); a.wait_for_timeout(200)
