@@ -116,6 +116,14 @@ assert.equal(qn('Grilled Nuggets'), 1); assert.equal(qn('Chick-fil-A Nuggets'), 
 const bb = processAll({ keys, responses: [{ id: 'a', answers: { presidents: 'Bush, Bush, George W Bush, Adams, John Quincy Adams' } }], questions: [{ catId: 'presidents' }] });
 assert.equal(bb.categories[0].answers.find(a => a.name === 'Bush').count, 1); assert.equal(bb.categories[0].answers.find(a => a.name === 'Adams').count, 1);
 
+// Game tiers: five even groups by rank, ties kept together
+{ const { gameTiers } = await import('../lib/engine.mjs');
+  const ans = Array.from({ length: 20 }, (_, i) => ({ id: 'a' + i, count: 20 - i }));
+  const g = gameTiers(ans); const sizes = [1, 2, 3, 4, 5].map(t => [...g.values()].filter(v => v.tier === t).length);
+  assert.deepEqual(sizes, [4, 4, 4, 4, 4]); assert.equal(g.get('a0').name, 'Obvious'); assert.equal(g.get('a19').name, 'Deep Cut');
+  const tie = gameTiers([{ id: 'x', count: 9 }, ...Array.from({ length: 9 }, (_, i) => ({ id: 'z' + i, count: 0 }))]);
+  assert.equal(new Set([...tie.entries()].filter(([k]) => k.startsWith('z')).map(([, v]) => v.tier)).size, 1, 'ties share a tier'); }
+
 // Scoring thresholds
 assert.equal(points(81, 100).points, 1); assert.equal(points(80, 100).points, 2); assert.equal(points(61, 100).points, 2);
 assert.equal(points(60, 100).points, 3); assert.equal(points(40, 100).points, 4); assert.equal(points(20, 100).points, 5);

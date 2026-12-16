@@ -193,7 +193,7 @@ const k = s => String(s ?? '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLower
 const fmtPct = p => p == null ? '—' : (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
 const when = iso => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
 let S = null, view = 'overview', surveyId = null, dirty = false;
-const ui = { rvTab: 'pending', rvCat: '', rvQ: '', sel: new Set(), resCat: '', resCls: '', resQ: '', resSort: 'pop', resView: 'tiers', keyCat: null, rsQ: '' };
+const ui = { rvTab: 'pending', rvCat: '', rvQ: '', sel: new Set(), resCat: '', resCls: '', resQ: '', resSort: 'pop', resView: 'game', keyCat: null, rsQ: '' };
 
 // ---------- network ----------
 async function api(path, opts = {}) {
@@ -419,24 +419,29 @@ function results() {
     rows.sort(sorter);
     if (!rows.length) return '';
     const deep = c.answers.filter(a => a.count === 0).length;
+    if (ui.resView === 'game') {
+      const names = ['Obvious', 'Popular', 'Clever', 'Obscure', 'Deep Cut'];
+      return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · about ${Math.round(c.answers.length / 5)} per tier</small></h3><p class="muted" style="margin:0 0 12px">${esc(c.question || '')}</p>
+        ${n ? `<div class="tiers">${names.map((nm, ix) => { const pt = ix + 1; const list = rows.filter(a => a.gameTier === pt); return `<div class="tier ${pt === 5 ? 'deep7' : ''}"><div class="th"><span class="pts ${pt === 5 ? 'p7' : ''}">${pt}</span><span><b>${nm}</b><br><small>${pt === 1 ? '1 point' : pt + ' points'} · ${list.length} answer${list.length === 1 ? '' : 's'}</small></span></div>${list.length ? list.map(a => `<div class="ta"><span>${esc(a.name)}</span><em class="num">${fmtPct(a.pct)}</em></div>`).join('') : '<div class="ta muted">—</div>'}</div>`; }).join('')}</div>` : '<p class="muted">Waiting for the first completed survey.</p>'}</div>`;
+    }
     if (ui.resView === 'tiers') {
       const tiers = [[1, '81–100%'], [2, '61–80%'], [3, '41–60%'], [4, '21–40%'], [5, '0–20%']];
       return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} nobody named</small></h3><p class="muted" style="margin:0 0 12px">${esc(c.question || '')}</p>
         ${n ? `<div class="tiers">${tiers.map(([pt, rng]) => { const list = rows.filter(a => a.points === pt); return `<div class="tier"><div class="th"><span class="pts">${pt}</span><span><b>${pt === 1 ? '1 point' : pt + ' points'}</b><br><small>${rng}</small></span></div>${list.length ? list.map(a => `<div class="ta"><span>${esc(a.name)}</span><em class="num">${fmtPct(a.pct)}</em></div>`).join('') : '<div class="ta muted">—</div>'}</div>`; }).join('')}</div>` : '<p class="muted">Waiting for the first completed survey.</p>'}</div>`;
     }
     return `<div class="catcard card"><h3>${esc(c.label)} <small>${c.answers.length} answers · ${deep} nobody named</small></h3><p class="muted" style="margin:0 0 10px">${esc(c.question || '')}</p>
-      <div class="scroll"><table><thead><tr><th>Answer</th><th class="r">Responses</th><th>Popularity</th><th class="r">Points</th><th>Classification</th></tr></thead><tbody>
-      ${rows.map(a => `<tr><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td></tr>`).join('')}
+      <div class="scroll"><table><thead><tr><th>Answer</th><th class="r">Responses</th><th>Popularity</th><th class="r">Points</th><th>Classification</th><th>Game tier</th></tr></thead><tbody>
+      ${rows.map(a => `<tr><td>${esc(a.name)}</td><td class="r num">${a.count} / ${a.total}</td><td><div class="popbar"><span><i style="width:${a.pct || 0}%"></i></span><b class="num">${fmtPct(a.pct)}</b></div></td><td class="r"><span class="pts">${a.points ?? '—'}</span></td><td>${esc(a.cls)}</td><td>${a.gameName ? `<b>${esc(a.gameName)}</b> · ${a.gameTier}` : '—'}</td></tr>`).join('')}
       </tbody></table></div></div>`;
   }).join('');
   $('#v-results').innerHTML = `
-    <h2>Results</h2><p class="sub">Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer: 81–100% = 1, 61–80% = 2, 41–60% = 3, 21–40% = 4, and 0–20% = 5. Every correct answer is listed, including those nobody named.</p>
+    <h2>Results</h2><p class="sub">${ui.resView === 'game' ? 'Game tiers rank each category’s answers by how many people named them and split them into five even groups: Obvious (1 point), Popular (2), Clever (3), Obscure (4) and Deep Cut (5). Answers named by the same number of people always share a tier.' : ''}</p><p class="sub" ${ui.resView === 'game' ? 'hidden' : ''}>Points come from the share of ${n} participant${n === 1 ? '' : 's'} who named each answer: 81–100% = 1, 61–80% = 2, 41–60% = 3, 21–40% = 4, and 0–20% = 5. Every correct answer is listed, including those nobody named.</p>
     ${S.frozenAt ? `<div class="banner dark">Frozen ${esc(when(S.frozenAt))}. These scores stay fixed for gameplay. Unfreeze in Survey settings to see live numbers.</div>` : s.status === 'open' ? '<div class="banner">Provisional: the survey is still open, so these numbers will change.</div>' : ''}
     ${!n ? '<div class="banner">No points yet. Points are assigned once at least one participant has completed the survey.</div>' : ''}
     <div class="toolbar">
       <select id="rescat"><option value="">All categories</option>${S.results.map(c => `<option value="${c.catId}" ${ui.resCat === c.catId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select>
       <select id="rescls"><option value="">All classifications</option>${classes.map(x => `<option ${ui.resCls === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
-      <div class="seg"><button data-view="tiers" class="${ui.resView === 'tiers' ? 'on' : ''}">Tier board</button><button data-view="table" class="${ui.resView === 'table' ? 'on' : ''}">Table</button></div>
+      <div class="seg"><button data-view="game" class="${ui.resView === 'game' ? 'on' : ''}">Game tiers</button><button data-view="tiers" class="${ui.resView === 'tiers' ? 'on' : ''}">By percentage</button><button data-view="table" class="${ui.resView === 'table' ? 'on' : ''}">Table</button></div>
       <div class="seg"><button data-sort="pop" class="${ui.resSort === 'pop' ? 'on' : ''}">Popularity</button><button data-sort="pts" class="${ui.resSort === 'pts' ? 'on' : ''}">Points</button><button data-sort="az" class="${ui.resSort === 'az' ? 'on' : ''}">A–Z</button></div>
       <input type="search" id="resq" placeholder="Search answers" value="${esc(ui.resQ)}" style="flex:1 1 180px">
     </div>
